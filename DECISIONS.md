@@ -28,3 +28,20 @@ Mục 7 có 13 tiểu mục; 7.12 gồm hai cách khởi tạo nên bảng tổn
 ### Cấu trúc thư mục
 
 Thêm ba thư mục ngoài mục 4: `app/` (demo Streamlit), `models/` (mô hình phục vụ demo), `scripts/` (tải dữ liệu, chạy toàn bộ notebook). Dữ liệu không đưa vào Git vì nhật ký VLE nặng 454 MB; `scripts/download_data.py` tải lại và kiểm mã SHA-256.
+
+## Giai đoạn 2–3 – Dữ liệu và EDA (notebook 01_eda)
+
+- **Ngày cắt = 90.** Mốc sớm nhất trong 30/60/90/120 mà mọi khóa đều có ít nhất một bài đến hạn. Mọi đặc trưng chỉ dùng sự kiện đến hết ngày 90.
+- **Quần thể = sinh viên còn học ở ngày 90.** Loại người đã rút trước đó (kết quả đã biết) và 93 lượt Withdrawn không rõ ngày rút.
+- **`score_after`** chỉ tính bài đến hạn và nộp sau ngày 90, có trọng số; môn GGG có trọng số bằng 0 nên tính trung bình đều. Không dùng điểm thi vì chỉ CCC và DDD có ghi. Sinh viên không nộp bài nào sau ngày 90 không có giá trị này.
+- **Nhật ký VLE trùng dòng được cộng dồn, không loại**, vì cùng khóa (sinh viên, học liệu, ngày) thường có nhiều dòng với số nhấp khác nhau.
+- **Bài banked** (điểm chuyển từ lần học trước) tách thành `n_banked`.
+- **SMS**: loại trùng theo bản đã chuẩn hóa (gom số, bỏ dấu câu) trước khi chia tập để cùng một mẫu tin không nằm ở hai tập.
+
+## Giai đoạn 4 – Tiền xử lý (notebook 02_preprocessing)
+
+- **Chia tập theo `id_student`.** 3 538 sinh viên có nhiều lượt đăng ký; chia theo dòng sẽ để lộ cùng một người ở cả Train và Test. Dùng `StratifiedGroupKFold` 20 phần (14/3/3) để vẫn giữ 70/15/15 và tỉ lệ lớp.
+- **Outlier**: giữ mọi dòng; `log1p` cho cột không âm có độ lệch > 1, rồi cắt tại Q3 + 3·IQR của Train. Cận dưới chỉ áp cho cột có giá trị âm, vì số 0 ở cột không âm mang nghĩa thật (chưa nộp bài, không hoạt động).
+- **One-hot giữ đủ các mức** (trừ biến hai mức). Phần đa cộng tuyến này vô hại với cây và kNN; với Linear dùng `lstsq` để có nghiệm chuẩn nhỏ nhất.
+- **Kết hợp Validation và 5-fold CV** (mục 6–7 yêu cầu Validation, phần mở rộng yêu cầu CV): CV trên Train giữ lại các ứng viên trong 1 sai số chuẩn của ứng viên tốt nhất, sau đó Validation chọn trong nhóm này. Bộ tiền xử lý được fit lại trong từng fold.
+- **Phân cụm** chỉ dùng 7 biến VLE mô tả mức tương tác chung, bỏ lượt nhấp theo từng loại học liệu để cụm không phản ánh cấu trúc riêng của môn học.
