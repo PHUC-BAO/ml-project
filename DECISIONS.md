@@ -45,3 +45,24 @@ Thêm ba thư mục ngoài mục 4: `app/` (demo Streamlit), `models/` (mô hìn
 - **One-hot giữ đủ các mức** (trừ biến hai mức). Phần đa cộng tuyến này vô hại với cây và kNN; với Linear dùng `lstsq` để có nghiệm chuẩn nhỏ nhất.
 - **Kết hợp Validation và 5-fold CV** (mục 6–7 yêu cầu Validation, phần mở rộng yêu cầu CV): CV trên Train giữ lại các ứng viên trong 1 sai số chuẩn của ứng viên tốt nhất, sau đó Validation chọn trong nhóm này. Bộ tiền xử lý được fit lại trong từng fold.
 - **Phân cụm** chỉ dùng 7 biến VLE mô tả mức tương tác chung, bỏ lượt nhấp theo từng loại học liệu để cụm không phản ánh cấu trúc riêng của môn học.
+
+## Giai đoạn 5 – Huấn luyện (notebook 03–05)
+
+- **Quy tắc chọn siêu tham số thống nhất** (`src/tuning.py`): 5-fold lọc ứng viên trong 1 sai số chuẩn → Validation chọn → nếu kém không quá 0,1% thì coi là hòa và lấy mô hình đơn giản hơn (chỉ khi lưới xếp theo độ phức tạp). Bước "hòa" được thêm sau lần chạy đầu của Ridge, khi quy tắc cũ chọn λ nhỏ nhất chỉ vì chênh lệch ở chữ số thập phân thứ năm.
+- **Chỉ số chọn mô hình**: RMSE cho hồi quy, F1 macro cho phân loại. Ngưỡng của Logistic chọn trên Validation (bước B6); các mô hình khác dùng ngưỡng mặc định.
+- **Learning rate**: Linear dùng 0,2 vì giới hạn ổn định 2/L đo được là 0,229; Logistic 0,8 và Softmax 0,4 vì Hessian của hai loss này bị chặn lần lượt bởi L/4 và L/2.
+- **LASSO cập nhật b sau mỗi tọa độ** (tương đương trừ trung bình cột). Bản đầu chỉ cập nhật b cuối mỗi vòng quét và không hội tụ sau 3 000 vòng, do các cột one-hot của môn học cộng lại bằng cột hệ số tự do.
+- **SVM** dùng η giảm theo 1/√t và giữ nghiệm có loss thấp nhất, vì sub-gradient không giảm loss ở mọi bước. λ được dò bằng chính class Cách 1 do nhanh hơn `SVC`. Bài 4 lớp dùng lại λ này kèm trọng số lớp cân bằng.
+- **SVM RBF** dò C và γ trên 30% số dòng, sau đó huấn luyện lại trên toàn bộ Train.
+- **Random Forest khớp ba quy ước của scikit-learn 1.9**: dòng bootstrap lặp được tính bằng trọng số, cách bỏ qua đặc trưng hằng trong node, và `class_weight="balanced"` tác động vào xác suất rút bootstrap. Trước khi khớp, F1 đã đạt ngưỡng nhưng accuracy 4 lớp lệch khoảng 3–4 điểm %; sau khi khớp còn dưới 0,1 điểm %.
+- **kNN phá hòa** bằng lớp có mã nhỏ hơn (nghiêng về Bỏ học/Rớt), trùng với quy tắc của scikit-learn.
+- **Mất cân bằng lớp**: bài nhị phân (60/40) không dùng trọng số; bài 4 lớp coi trọng số lớp là siêu tham số ở Softmax, cây và rừng.
+- **K = 3 cho K-Means**: silhouette cao nhất ở K = 2, nhưng inertia giảm chậm lại sau K = 3 và ba mức có ích hơn cho việc hỗ trợ. Đây là lựa chọn nghiệp vụ.
+- **eps của DBSCAN**: lấy khuỷu k-distance, quét quanh đó và chọn giá trị gần khuỷu nhất có số cụm ổn định. Bước "ổn định" được thêm sau khi khuỷu thô tách `make_moons` thành 3 cụm; quy tắc không dùng nhãn và áp dụng giống nhau cho cả hai bộ dữ liệu.
+
+## Giai đoạn 6 – So sánh, giải thích, demo
+
+- **Notebook PCA đặt ở `06_comparison`** vì cần đọc tham số kNN đã chọn và mục đích là so sánh trước/sau.
+- **Permutation importance trên biến gốc** thay cho SHAP: không thêm thư viện, và xáo trộn trước tiền xử lý giúp gộp đúng các cột one-hot của cùng một biến.
+- **Demo dùng bản scikit-learn** của mô hình tốt nhất theo Validation; kết quả tương đương Cách 1 nhưng phục vụ nhanh hơn. Ngưỡng cảnh báo chọn theo F1 macro trên Validation, ngưỡng "cao" là mức nhỏ nhất đạt precision ≥ 85%.
+- **Đề xuất hỗ trợ là quy tắc**, so sinh viên với nhóm Đạt/Xuất sắc cùng môn trong Train. Đây không phải khuyến nghị nhân quả.

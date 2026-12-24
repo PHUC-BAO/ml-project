@@ -1,0 +1,203 @@
+{
+ "results": [
+  {
+   "task": "pca_knn",
+   "model": "kNN",
+   "impl": "-",
+   "split": "val",
+   "params": {
+    "k_components": null
+   },
+   "fit_time": null,
+   "predict_time": 0.8359113999995316,
+   "Accuracy": 0.7619795758051846,
+   "Precision": 0.773990847848842,
+   "Recall": 0.722423903096855,
+   "F1_macro": 0.7307843859998646,
+   "ROC_AUC": 0.8066832196925391
+  },
+  {
+   "task": "pca_knn",
+   "model": "PCA(2) + kNN",
+   "impl": "Cách 1 (PCA)",
+   "split": "val",
+   "params": {
+    "k_components": 2
+   },
+   "fit_time": null,
+   "predict_time": 0.23544440000023314,
+   "Accuracy": 0.7069913589945012,
+   "Precision": 0.6961216650257437,
+   "Recall": 0.6741753015322587,
+   "F1_macro": 0.6784385250641529,
+   "ROC_AUC": 0.7448212307607627
+  },
+  {
+   "task": "pca_knn",
+   "model": "PCA(5) + kNN",
+   "impl": "Cách 1 (PCA)",
+   "split": "val",
+   "params": {
+    "k_components": 5
+   },
+   "fit_time": null,
+   "predict_time": 0.21243649999996705,
+   "Accuracy": 0.7577899973815135,
+   "Precision": 0.7554535356894092,
+   "Recall": 0.7277308192457738,
+   "F1_macro": 0.7345497522103664,
+   "ROC_AUC": 0.8067865685984454
+  },
+  {
+   "task": "pca_knn",
+   "model": "PCA(10) + kNN",
+   "impl": "Cách 1 (PCA)",
+   "split": "val",
+   "params": {
+    "k_components": 10
+   },
+   "fit_time": null,
+   "predict_time": 0.27614380000068195,
+   "Accuracy": 0.7601466352448285,
+   "Precision": 0.7601147209931387,
+   "Recall": 0.7284278868316579,
+   "F1_macro": 0.7357221209896018,
+   "ROC_AUC": 0.8071173997701957
+  },
+  {
+   "task": "pca_knn",
+   "model": "PCA(15) + kNN",
+   "impl": "Cách 1 (PCA)",
+   "split": "val",
+   "params": {
+    "k_components": 15
+   },
+   "fit_time": null,
+   "predict_time": 0.4060175000004165,
+   "Accuracy": 0.759884786593349,
+   "Precision": 0.7641999197677986,
+   "Recall": 0.7246785146655108,
+   "F1_macro": 0.7324959590121114,
+   "ROC_AUC": 0.7935822766230223
+  },
+  {
+   "task": "pca_knn",
+   "model": "PCA(20) + kNN",
+   "impl": "Cách 1 (PCA)",
+   "split": "val",
+   "params": {
+    "k_components": 20
+   },
+   "fit_time": null,
+   "predict_time": 0.394351199999619,
+   "Accuracy": 0.7541241162608012,
+   "Precision": 0.7617934731496285,
+   "Recall": 0.7154661279336182,
+   "F1_macro": 0.7231172166695736,
+   "ROC_AUC": 0.7852733686067019
+  },
+  {
+   "task": "pca_knn",
+   "model": "PCA(30) + kNN",
+   "impl": "Cách 1 (PCA)",
+   "split": "val",
+   "params": {
+    "k_components": 30
+   },
+   "fit_time": null,
+   "predict_time": 0.5761567999998078,
+   "Accuracy": 0.7512437810945274,
+   "Precision": 0.7620404586582616,
+   "Recall": 0.7101192196283224,
+   "F1_macro": 0.7175515764889062,
+   "ROC_AUC": 0.7930565016065665
+  },
+  {
+   "task": "pca_kmeans",
+   "model": "K-Means",
+   "impl": "-",
+   "split": "all",
+   "params": {
+    "k_components": null
+   },
+   "fit_time": 0.16837759999998525,
+   "predict_time": null,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.2978660588452942,
+   "Davies_Bouldin": 1.1520705876212178,
+   "ARI": 0.07976464016866042
+  },
+  {
+   "task": "pca_kmeans",
+   "model": "PCA(2) + K-Means",
+   "impl": "Cách 1 (PCA)",
+   "split": "all",
+   "params": {
+    "k_components": 2
+   },
+   "fit_time": 0.11629230000016832,
+   "predict_time": null,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.29536463793153234,
+   "Davies_Bouldin": 1.162964991889435,
+   "ARI": 0.079828558004277
+  },
+  {
+   "task": "pca_kmeans",
+   "model": "PCA(3) + K-Means",
+   "impl": "Cách 1 (PCA)",
+   "split": "all",
+   "params": {
+    "k_components": 3
+   },
+   "fit_time": 0.11763100000007398,
+   "predict_time": null,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.29760084530537667,
+   "Davies_Bouldin": 1.1625129847303244,
+   "ARI": 0.08060401694000358
+  },
+  {
+   "task": "pca_kmeans",
+   "model": "PCA(5) + K-Means",
+   "impl": "Cách 1 (PCA)",
+   "split": "all",
+   "params": {
+    "k_components": 5
+   },
+   "fit_time": 0.11501749999933963,
+   "predict_time": null,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.2980999695832009,
+   "Davies_Bouldin": 1.154447365175582,
+   "ARI": 0.08012729142094477
+  }
+ ],
+ "checks": [
+  {
+   "model": "PCA",
+   "criterion": "Chênh tỉ lệ phương sai lớn nhất so với scikit-learn",
+   "value": 1.1796119636642288e-16,
+   "threshold": "< 1e-8",
+   "passed": true
+  },
+  {
+   "model": "PCA",
+   "criterion": "Chênh tọa độ chiếu lớn nhất (bỏ qua dấu)",
+   "value": 4.39648317751562e-14,
+   "threshold": "< 1e-6",
+   "passed": true
+  },
+  {
+   "model": "PCA",
+   "criterion": "Chạy hai lần: chênh lớn nhất",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}
