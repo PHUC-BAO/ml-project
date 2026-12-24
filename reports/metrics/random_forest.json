@@ -1,0 +1,249 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "Random Forest",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": false
+   },
+   "fit_time": 43.63665979999951,
+   "predict_time": 0.13750440000058006,
+   "Accuracy": 0.8953214405923932,
+   "Precision": 0.906609318685051,
+   "Recall": 0.8764362588635766,
+   "F1_macro": 0.8868784676489163,
+   "ROC_AUC": 0.9709133405598624
+  },
+  {
+   "task": "binary",
+   "model": "Random Forest",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": false
+   },
+   "fit_time": 43.63665979999951,
+   "predict_time": 0.13750440000058006,
+   "Accuracy": 0.8114689709347996,
+   "Precision": 0.8143639911143183,
+   "Recall": 0.7867472014090999,
+   "F1_macro": 0.7951137511810273,
+   "ROC_AUC": 0.8689965896294461
+  },
+  {
+   "task": "binary",
+   "model": "Random Forest",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": false
+   },
+   "fit_time": 3.688230200000362,
+   "predict_time": 0.06912939999983791,
+   "Accuracy": 0.894255581734545,
+   "Precision": 0.9056437483610975,
+   "Recall": 0.8751877660480931,
+   "F1_macro": 0.8856849417443975,
+   "ROC_AUC": 0.9695873642524023
+  },
+  {
+   "task": "binary",
+   "model": "Random Forest",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": false
+   },
+   "fit_time": 3.688230200000362,
+   "predict_time": 0.06912939999983791,
+   "Accuracy": 0.8067556952081697,
+   "Precision": 0.8104119162179368,
+   "Recall": 0.7806808643122037,
+   "F1_macro": 0.7893077350907829,
+   "ROC_AUC": 0.8689447001648997
+  },
+  {
+   "task": "multiclass",
+   "model": "Random Forest",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": true
+   },
+   "fit_time": 26.58503389999987,
+   "predict_time": 0.08919030000015482,
+   "Accuracy": 0.8071356445641198,
+   "Precision": 0.7779560644603749,
+   "Recall": 0.8557253923774955,
+   "F1_macro": 0.8009649699145414,
+   "ROC_AUC": 0.9653064575650386
+  },
+  {
+   "task": "multiclass",
+   "model": "Random Forest",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": true
+   },
+   "fit_time": 26.58503389999987,
+   "predict_time": 0.08919030000015482,
+   "Accuracy": 0.5579994763026971,
+   "Precision": 0.49470903063238353,
+   "Recall": 0.5345541337417429,
+   "F1_macro": 0.5030037953281609,
+   "ROC_AUC": 0.8032787471216538
+  },
+  {
+   "task": "multiclass",
+   "model": "Random Forest",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": true
+   },
+   "fit_time": 2.6931182999996963,
+   "predict_time": 0.04722410000067612,
+   "Accuracy": 0.8073600359026142,
+   "Precision": 0.7796668780808418,
+   "Recall": 0.8558448590098799,
+   "F1_macro": 0.8020713259454758,
+   "ROC_AUC": 0.9653689197793107
+  },
+  {
+   "task": "multiclass",
+   "model": "Random Forest",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "T": 100,
+    "balanced": true
+   },
+   "fit_time": 2.6931182999996963,
+   "predict_time": 0.04722410000067612,
+   "Accuracy": 0.5582613249541765,
+   "Precision": 0.49219428674771104,
+   "Recall": 0.5331517910982505,
+   "F1_macro": 0.5010702056719658,
+   "ROC_AUC": 0.8044072436840105
+  },
+  {
+   "task": "binary",
+   "model": "Random Forest",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5
+   },
+   "fit_time": 43.63665979999951,
+   "predict_time": 0.13750440000058006,
+   "Accuracy": 0.7897905759162304,
+   "Precision": 0.7943277761187303,
+   "Recall": 0.7601189329958827,
+   "F1_macro": 0.7688808011392837,
+   "ROC_AUC": 0.8476047770350196
+  },
+  {
+   "task": "binary",
+   "model": "Random Forest",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5
+   },
+   "fit_time": 3.688230200000362,
+   "predict_time": 0.06912939999983791,
+   "Accuracy": 0.78717277486911,
+   "Precision": 0.7916998774979667,
+   "Recall": 0.7570401547871219,
+   "F1_macro": 0.7657586242657942,
+   "ROC_AUC": 0.8477446172961771
+  },
+  {
+   "task": "multiclass",
+   "model": "Random Forest",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "class_weight": "balanced"
+   },
+   "fit_time": 26.58503389999987,
+   "predict_time": 0.08919030000015482,
+   "Accuracy": 0.5442408376963351,
+   "Precision": 0.4831257510569692,
+   "Recall": 0.5187284404247113,
+   "F1_macro": 0.48900270797880135,
+   "ROC_AUC": 0.7938153517498374
+  },
+  {
+   "task": "multiclass",
+   "model": "Random Forest",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "max_depth": 16,
+    "min_samples_leaf": 5,
+    "class_weight": "balanced"
+   },
+   "fit_time": 2.6931182999996963,
+   "predict_time": 0.04722410000067612,
+   "Accuracy": 0.55,
+   "Precision": 0.4890306694810681,
+   "Recall": 0.5238484408451898,
+   "F1_macro": 0.4954770291059535,
+   "ROC_AUC": 0.7932567587597955
+  }
+ ],
+ "checks": [
+  {
+   "model": "Random Forest (nhị phân)",
+   "criterion": "Chênh F1 macro trên Validation",
+   "value": 0.005806016090244448,
+   "threshold": "<= 0.03",
+   "passed": true
+  },
+  {
+   "model": "Random Forest (4 lớp)",
+   "criterion": "Chênh F1 macro trên Validation",
+   "value": 0.001933589656195056,
+   "threshold": "<= 0.03",
+   "passed": true
+  },
+  {
+   "model": "Random Forest (nhị phân)",
+   "criterion": "Chạy hai lần (10 cây): chênh xác suất lớn nhất",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

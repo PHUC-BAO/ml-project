@@ -1,0 +1,303 @@
+{
+ "results": [
+  {
+   "task": "sms",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "train",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.882847533632287,
+   "Precision": 0.4414237668161435,
+   "Recall": 0.5,
+   "F1_macro": 0.46888955046144687,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "sms",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.8823529411764706,
+   "Precision": 0.4411764705882353,
+   "Recall": 0.5,
+   "F1_macro": 0.46875,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "sms",
+   "model": "Multinomial NB",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "alpha": 1.0
+   },
+   "fit_time": 0.020175599999674887,
+   "predict_time": 0.005424799999673269,
+   "Accuracy": 0.9868273542600897,
+   "Precision": 0.9633333110555156,
+   "Recall": 0.9738657249183564,
+   "F1_macro": 0.9685183346120914,
+   "ROC_AUC": 0.9882813093339409
+  },
+  {
+   "task": "sms",
+   "model": "Multinomial NB",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "alpha": 1.0
+   },
+   "fit_time": 0.020175599999674887,
+   "predict_time": 0.005424799999673269,
+   "Accuracy": 0.9882352941176471,
+   "Precision": 0.9738298650355695,
+   "Recall": 0.9692592592592593,
+   "F1_macro": 0.9715294691703642,
+   "ROC_AUC": 0.9820576131687242
+  },
+  {
+   "task": "sms",
+   "model": "Multinomial NB",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "alpha": 1.0
+   },
+   "fit_time": 0.13657059999968624,
+   "predict_time": 0.005391599999711616,
+   "Accuracy": 0.9868273542600897,
+   "Precision": 0.9633333110555156,
+   "Recall": 0.9738657249183564,
+   "F1_macro": 0.9685183346120914,
+   "ROC_AUC": 0.9882813093339409
+  },
+  {
+   "task": "sms",
+   "model": "Multinomial NB",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "alpha": 1.0
+   },
+   "fit_time": 0.13657059999968624,
+   "predict_time": 0.005391599999711616,
+   "Accuracy": 0.9882352941176471,
+   "Precision": 0.9738298650355695,
+   "Recall": 0.9692592592592593,
+   "F1_macro": 0.9715294691703642,
+   "ROC_AUC": 0.9820576131687242
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "train",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.604117581061371,
+   "Precision": 0.3020587905306855,
+   "Recall": 0.5,
+   "F1_macro": 0.3766043014513027,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.6040848389630793,
+   "Precision": 0.30204241948153965,
+   "Recall": 0.5,
+   "F1_macro": 0.37659157688540645,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Multinomial NB",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "alpha": 1000.0
+   },
+   "fit_time": 0.0007583000005979557,
+   "predict_time": 0.00010609999935695669,
+   "Accuracy": 0.5320879614046897,
+   "Precision": 0.5442368108706691,
+   "Recall": 0.5456679819802491,
+   "F1_macro": 0.5309887098606216,
+   "ROC_AUC": 0.5541904029079738
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Multinomial NB",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "alpha": 1000.0
+   },
+   "fit_time": 0.0007583000005979557,
+   "predict_time": 0.00010609999935695669,
+   "Accuracy": 0.5318146111547526,
+   "Precision": 0.5450351510968368,
+   "Recall": 0.546389181304656,
+   "F1_macro": 0.5309176312053854,
+   "ROC_AUC": 0.562909668756006
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Multinomial NB",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "alpha": 1000.0
+   },
+   "fit_time": 0.001833700000133831,
+   "predict_time": 0.00022179999996296829,
+   "Accuracy": 0.5320879614046897,
+   "Precision": 0.5442368108706691,
+   "Recall": 0.5456679819802491,
+   "F1_macro": 0.5309887098606216,
+   "ROC_AUC": 0.5542630638305678
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Multinomial NB",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "alpha": 1000.0
+   },
+   "fit_time": 0.001833700000133831,
+   "predict_time": 0.00022179999996296829,
+   "Accuracy": 0.5318146111547526,
+   "Precision": 0.5450351510968368,
+   "Recall": 0.546389181304656,
+   "F1_macro": 0.5309176312053854,
+   "ROC_AUC": 0.5627991527969854
+  },
+  {
+   "task": "sms",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.8836601307189542,
+   "Precision": 0.4418300653594771,
+   "Recall": 0.5,
+   "F1_macro": 0.46911866759195003,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "sms",
+   "model": "Multinomial NB",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "alpha": 1.0
+   },
+   "fit_time": 0.020175599999674887,
+   "predict_time": 0.005424799999673269,
+   "Accuracy": 0.9869281045751634,
+   "Precision": 0.9682118875074796,
+   "Recall": 0.9682118875074796,
+   "F1_macro": 0.9682118875074796,
+   "ROC_AUC": 0.99276976264876
+  },
+  {
+   "task": "sms",
+   "model": "Multinomial NB",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "alpha": 1.0
+   },
+   "fit_time": 0.13657059999968624,
+   "predict_time": 0.005391599999711616,
+   "Accuracy": 0.9869281045751634,
+   "Precision": 0.9682118875074796,
+   "Recall": 0.9682118875074796,
+   "F1_macro": 0.9682118875074796,
+   "ROC_AUC": 0.99276976264876
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.6041884816753926,
+   "Precision": 0.3020942408376963,
+   "Recall": 0.5,
+   "F1_macro": 0.3766318537859008,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Multinomial NB",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "alpha": 1000.0
+   },
+   "fit_time": 0.0007583000005979557,
+   "predict_time": 0.00010609999935695669,
+   "Accuracy": 0.5269633507853403,
+   "Precision": 0.5421081043473596,
+   "Recall": 0.5431848504855438,
+   "F1_macro": 0.5263718186449662,
+   "ROC_AUC": 0.5417824360631986
+  },
+  {
+   "task": "binary_clicks",
+   "model": "Multinomial NB",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "alpha": 1000.0
+   },
+   "fit_time": 0.001833700000133831,
+   "predict_time": 0.00022179999996296829,
+   "Accuracy": 0.5269633507853403,
+   "Precision": 0.5421081043473596,
+   "Recall": 0.5431848504855438,
+   "F1_macro": 0.5263718186449662,
+   "ROC_AUC": 0.5420197060145067
+  }
+ ],
+ "checks": [
+  {
+   "model": "Multinomial NB (SMS)",
+   "criterion": "Tỉ lệ dự đoán trùng nhau trên Validation",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "Multinomial NB (OULAD)",
+   "criterion": "Tỉ lệ dự đoán trùng nhau trên Validation",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "Multinomial NB (SMS)",
+   "criterion": "Chạy hai lần: chênh log θ lớn nhất",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

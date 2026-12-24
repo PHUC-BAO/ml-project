@@ -1,0 +1,178 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "train",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.604117581061371,
+   "Precision": 0.3020587905306855,
+   "Recall": 0.5,
+   "F1_macro": 0.3766043014513027,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "binary",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.6040848389630793,
+   "Precision": 0.30204241948153965,
+   "Recall": 0.5,
+   "F1_macro": 0.37659157688540645,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "binary",
+   "model": "Logistic Regression",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lam": 0.0001,
+    "threshold": 0.42
+   },
+   "fit_time": 26.080819300000257,
+   "predict_time": 0.0010403000005680951,
+   "Accuracy": 0.7898014136654326,
+   "Precision": 0.7814222370707797,
+   "Recall": 0.7755479955329192,
+   "F1_macro": 0.7780667568821868,
+   "ROC_AUC": 0.8577554014652163
+  },
+  {
+   "task": "binary",
+   "model": "Logistic Regression",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lam": 0.0001,
+    "threshold": 0.42
+   },
+   "fit_time": 26.080819300000257,
+   "predict_time": 0.0010403000005680951,
+   "Accuracy": 0.7994239329667452,
+   "Precision": 0.7909440736014341,
+   "Recall": 0.7877173337186341,
+   "F1_macro": 0.7892013535598683,
+   "ROC_AUC": 0.8616678477970199
+  },
+  {
+   "task": "binary",
+   "model": "Logistic Regression",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lam": 0.0001,
+    "threshold": 0.42
+   },
+   "fit_time": 0.3563711999995576,
+   "predict_time": 0.0005258999999568914,
+   "Accuracy": 0.7896892179961853,
+   "Precision": 0.7813114469774982,
+   "Recall": 0.7754062922595735,
+   "F1_macro": 0.7779361971330103,
+   "ROC_AUC": 0.85782256215861
+  },
+  {
+   "task": "binary",
+   "model": "Logistic Regression",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lam": 0.0001,
+    "threshold": 0.42
+   },
+   "fit_time": 0.3563711999995576,
+   "predict_time": 0.0005258999999568914,
+   "Accuracy": 0.7983765383608274,
+   "Precision": 0.7897707231040565,
+   "Recall": 0.786850406973944,
+   "F1_macro": 0.7882030153429167,
+   "ROC_AUC": 0.8618117622235524
+  },
+  {
+   "task": "binary",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.6041884816753926,
+   "Precision": 0.3020942408376963,
+   "Recall": 0.5,
+   "F1_macro": 0.3766318537859008,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "binary",
+   "model": "Logistic Regression",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lam": 0.0001,
+    "threshold": 0.42
+   },
+   "fit_time": 26.080819300000257,
+   "predict_time": 0.0010403000005680951,
+   "Accuracy": 0.7738219895287958,
+   "Precision": 0.7650169552469008,
+   "Recall": 0.7568263825846149,
+   "F1_macro": 0.7600872980774012,
+   "ROC_AUC": 0.8425745394441235
+  },
+  {
+   "task": "binary",
+   "model": "Logistic Regression",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lam": 0.0001,
+    "threshold": 0.42
+   },
+   "fit_time": 0.3563711999995576,
+   "predict_time": 0.0005258999999568914,
+   "Accuracy": 0.7738219895287958,
+   "Precision": 0.7651064333718212,
+   "Recall": 0.7565982824864974,
+   "F1_macro": 0.7599594346804972,
+   "ROC_AUC": 0.8427246957901204
+  }
+ ],
+ "checks": [
+  {
+   "model": "Logistic Regression",
+   "criterion": "Chênh accuracy trên Validation (điểm %)",
+   "value": 0.10473946059177397,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "Logistic Regression",
+   "criterion": "Gradient check",
+   "value": 4.5695582134827186e-11,
+   "threshold": "< 1e-5",
+   "passed": true
+  },
+  {
+   "model": "Logistic Regression",
+   "criterion": "Mức tăng loss lớn nhất giữa hai vòng",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "passed": true
+  },
+  {
+   "model": "Logistic Regression",
+   "criterion": "Chạy hai lần: chênh loss lớn nhất trên 500 vòng",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

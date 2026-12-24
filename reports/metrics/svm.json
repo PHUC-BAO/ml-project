@@ -1,0 +1,283 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 4.716189499999928,
+   "predict_time": 0.00018430000000080327,
+   "Accuracy": 0.7906989790194099,
+   "Precision": 0.8018530114407151,
+   "Recall": 0.7569974330377688,
+   "F1_macro": 0.7669083229279856,
+   "ROC_AUC": 0.854689550023749
+  },
+  {
+   "task": "binary",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 4.716189499999928,
+   "predict_time": 0.00018430000000080327,
+   "Accuracy": 0.793401413982718,
+   "Precision": 0.8026428242719086,
+   "Recall": 0.7613087497677875,
+   "F1_macro": 0.7710188937334359,
+   "ROC_AUC": 0.857896831130468
+  },
+  {
+   "task": "binary",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 10.604414100000213,
+   "predict_time": 0.628253500000028,
+   "Accuracy": 0.7917648378772579,
+   "Precision": 0.8006482820388812,
+   "Recall": 0.759589139721125,
+   "F1_macro": 0.769198288924048,
+   "ROC_AUC": 0.8567996247948911
+  },
+  {
+   "task": "binary",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 10.604414100000213,
+   "predict_time": 0.628253500000028,
+   "Accuracy": 0.7944488085886358,
+   "Precision": 0.8008595385514934,
+   "Recall": 0.7643408432582685,
+   "F1_macro": 0.7735570252525821,
+   "ROC_AUC": 0.8608599775699906
+  },
+  {
+   "task": "binary",
+   "model": "SVM RBF",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "C": 3.0,
+    "gamma": 0.1
+   },
+   "fit_time": 28.229931200000465,
+   "predict_time": 5.2823152999999365,
+   "Accuracy": 0.8136429933804555,
+   "Precision": 0.8269524819843468,
+   "Recall": 0.7825566625914531,
+   "F1_macro": 0.7935115782532141,
+   "ROC_AUC": 0.8837898547693427
+  },
+  {
+   "task": "binary",
+   "model": "SVM RBF",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "C": 3.0,
+    "gamma": 0.1
+   },
+   "fit_time": 28.229931200000465,
+   "predict_time": 5.2823152999999365,
+   "Accuracy": 0.7989002356637863,
+   "Precision": 0.8055499917084226,
+   "Recall": 0.7693927556573851,
+   "F1_macro": 0.7787314889864864,
+   "ROC_AUC": 0.8665947667898255
+  },
+  {
+   "task": "multiclass",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lam": 0.0001,
+    "class_weight": "balanced"
+   },
+   "fit_time": 20.59878639999988,
+   "predict_time": 0.007489699999496224,
+   "Accuracy": 0.56950521709862,
+   "Precision": 0.4944924061179581,
+   "Recall": 0.4959860950666609,
+   "F1_macro": 0.49253012950892266,
+   "ROC_AUC": 0.7806218133149674
+  },
+  {
+   "task": "multiclass",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lam": 0.0001,
+    "class_weight": "balanced"
+   },
+   "fit_time": 20.59878639999988,
+   "predict_time": 0.007489699999496224,
+   "Accuracy": 0.5637601466352449,
+   "Precision": 0.48761176838630454,
+   "Recall": 0.489951820263158,
+   "F1_macro": 0.4862547454276388,
+   "ROC_AUC": 0.7793669548829676
+  },
+  {
+   "task": "multiclass",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lam": 0.0001,
+    "class_weight": "balanced"
+   },
+   "fit_time": 37.60433269999976,
+   "predict_time": 4.241798000000017,
+   "Accuracy": 0.5750028048917312,
+   "Precision": 0.5029198962580428,
+   "Recall": 0.5023695557578285,
+   "F1_macro": 0.49853025460556466,
+   "ROC_AUC": 0.7837301927590421
+  },
+  {
+   "task": "multiclass",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lam": 0.0001,
+    "class_weight": "balanced"
+   },
+   "fit_time": 37.60433269999976,
+   "predict_time": 4.241798000000017,
+   "Accuracy": 0.5765907305577376,
+   "Precision": 0.4994342592768268,
+   "Recall": 0.5017017558322894,
+   "F1_macro": 0.4975774338880869,
+   "ROC_AUC": 0.7827306226346946
+  },
+  {
+   "task": "binary",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 4.716189499999928,
+   "predict_time": 0.00018430000000080327,
+   "Accuracy": 0.7774869109947644,
+   "Precision": 0.7870262497555889,
+   "Recall": 0.7422956039723804,
+   "F1_macro": 0.7514677714856762,
+   "ROC_AUC": 0.8396330224753101
+  },
+  {
+   "task": "binary",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 10.604414100000213,
+   "predict_time": 0.628253500000028,
+   "Accuracy": 0.7801047120418848,
+   "Precision": 0.7869490325122732,
+   "Recall": 0.747085132917022,
+   "F1_macro": 0.7560293178431313,
+   "ROC_AUC": 0.8415721598672204
+  },
+  {
+   "task": "binary",
+   "model": "SVM RBF",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "C": 3.0,
+    "gamma": 0.1
+   },
+   "fit_time": 28.229931200000465,
+   "predict_time": 5.2823152999999365,
+   "Accuracy": 0.787434554973822,
+   "Precision": 0.7979377082263994,
+   "Recall": 0.7534931409498133,
+   "F1_macro": 0.7632023412877633,
+   "ROC_AUC": 0.8487114636919662
+  },
+  {
+   "task": "multiclass",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lam": 0.0001,
+    "class_weight": "balanced"
+   },
+   "fit_time": 20.59878639999988,
+   "predict_time": 0.007489699999496224,
+   "Accuracy": 0.5609947643979057,
+   "Precision": 0.4861797704536173,
+   "Recall": 0.4854136137995129,
+   "F1_macro": 0.48196949259157285,
+   "ROC_AUC": 0.7686325240538562
+  },
+  {
+   "task": "multiclass",
+   "model": "SVM tuyến tính",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lam": 0.0001,
+    "class_weight": "balanced"
+   },
+   "fit_time": 37.60433269999976,
+   "predict_time": 4.241798000000017,
+   "Accuracy": 0.569371727748691,
+   "Precision": 0.4997409907366256,
+   "Recall": 0.49693326350901157,
+   "F1_macro": 0.49271035381970074,
+   "ROC_AUC": 0.7732866461405488
+  }
+ ],
+ "checks": [
+  {
+   "model": "SVM (nhị phân)",
+   "criterion": "Chênh accuracy trên Validation (điểm %)",
+   "value": 0.10473946059177397,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "SVM (4 lớp)",
+   "criterion": "Chênh accuracy trên Validation (điểm %)",
+   "value": 1.28305839224927,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "SVM (nhị phân)",
+   "criterion": "Xu hướng loss: TB 100 vòng cuối / 100 vòng đầu",
+   "value": 0.8357978810464568,
+   "threshold": "< 1",
+   "passed": true
+  },
+  {
+   "model": "SVM (nhị phân)",
+   "criterion": "Chạy hai lần: chênh hệ số lớn nhất",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "Gaussian NB",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "var_smoothing": 0.01
+   },
+   "fit_time": 0.023032299999613315,
+   "predict_time": 0.006015100000695384,
+   "Accuracy": 0.741781667227645,
+   "Precision": 0.7383459137154962,
+   "Recall": 0.7091109638739814,
+   "F1_macro": 0.715382282148529,
+   "ROC_AUC": 0.7941195457447549
+  },
+  {
+   "task": "binary",
+   "model": "Gaussian NB",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "var_smoothing": 0.01
+   },
+   "fit_time": 0.023032299999613315,
+   "predict_time": 0.006015100000695384,
+   "Accuracy": 0.7399842890809112,
+   "Precision": 0.73448270876706,
+   "Recall": 0.7092325118170372,
+   "F1_macro": 0.7151322412218344,
+   "ROC_AUC": 0.7927822901544185
+  },
+  {
+   "task": "binary",
+   "model": "Gaussian NB",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "var_smoothing": 0.01
+   },
+   "fit_time": 0.025583199999346107,
+   "predict_time": 0.005802800000310526,
+   "Accuracy": 0.741781667227645,
+   "Precision": 0.7383459137154962,
+   "Recall": 0.7091109638739814,
+   "F1_macro": 0.715382282148529,
+   "ROC_AUC": 0.7941103611514969
+  },
+  {
+   "task": "binary",
+   "model": "Gaussian NB",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "var_smoothing": 0.01
+   },
+   "fit_time": 0.025583199999346107,
+   "predict_time": 0.005802800000310526,
+   "Accuracy": 0.7399842890809112,
+   "Precision": 0.73448270876706,
+   "Recall": 0.7092325118170372,
+   "F1_macro": 0.7151322412218344,
+   "ROC_AUC": 0.7927900305717817
+  },
+  {
+   "task": "binary",
+   "model": "Gaussian NB",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "var_smoothing": 0.01
+   },
+   "fit_time": 0.023032299999613315,
+   "predict_time": 0.006015100000695384,
+   "Accuracy": 0.7358638743455498,
+   "Precision": 0.7341372289104482,
+   "Recall": 0.6999807433082996,
+   "F1_macro": 0.706135363396722,
+   "ROC_AUC": 0.7733556160765866
+  },
+  {
+   "task": "binary",
+   "model": "Gaussian NB",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "var_smoothing": 0.01
+   },
+   "fit_time": 0.025583199999346107,
+   "predict_time": 0.005802800000310526,
+   "Accuracy": 0.7358638743455498,
+   "Precision": 0.7341372289104482,
+   "Recall": 0.6999807433082996,
+   "F1_macro": 0.706135363396722,
+   "ROC_AUC": 0.7733511744289474
+  }
+ ],
+ "checks": [
+  {
+   "model": "Gaussian NB",
+   "criterion": "Tỉ lệ dự đoán trùng nhau trên Validation",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "Gaussian NB",
+   "criterion": "Chạy hai lần: số dự đoán khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

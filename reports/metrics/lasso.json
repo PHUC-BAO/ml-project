@@ -1,0 +1,118 @@
+{
+ "results": [
+  {
+   "task": "regression",
+   "model": "LASSO",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lam": 0.0014677992676220691
+   },
+   "fit_time": 6.209438700000646,
+   "predict_time": 0.0019542999998520827,
+   "MAE": 10.051452420979938,
+   "RMSE": 13.08951552543807,
+   "R2": 0.4333923745013212
+  },
+  {
+   "task": "regression",
+   "model": "LASSO",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lam": 0.0014677992676220691
+   },
+   "fit_time": 6.209438700000646,
+   "predict_time": 0.0019542999998520827,
+   "MAE": 9.672445620433356,
+   "RMSE": 12.600737455701363,
+   "R2": 0.4620815907624918
+  },
+  {
+   "task": "regression",
+   "model": "LASSO",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lam": 0.0014677992676220691
+   },
+   "fit_time": 4.9823090999998385,
+   "predict_time": 0.0017498999995950726,
+   "MAE": 10.051437061352313,
+   "RMSE": 13.089506954207941,
+   "R2": 0.43339311654906953
+  },
+  {
+   "task": "regression",
+   "model": "LASSO",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lam": 0.0014677992676220691
+   },
+   "fit_time": 4.9823090999998385,
+   "predict_time": 0.0017498999995950726,
+   "MAE": 9.672414673030406,
+   "RMSE": 12.600722520030782,
+   "R2": 0.46208286595252357
+  },
+  {
+   "task": "regression",
+   "model": "LASSO",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lam": 0.0014677992676220691
+   },
+   "fit_time": 6.209438700000646,
+   "predict_time": 0.0019542999998520827,
+   "MAE": 10.085072333811292,
+   "RMSE": 13.174177079637106,
+   "R2": 0.4206563286647984
+  },
+  {
+   "task": "regression",
+   "model": "LASSO",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lam": 0.0014677992676220691
+   },
+   "fit_time": 4.9823090999998385,
+   "predict_time": 0.0017498999995950726,
+   "MAE": 10.085053996125946,
+   "RMSE": 13.174134985980547,
+   "R2": 0.42066003085498804
+  }
+ ],
+ "checks": [
+  {
+   "model": "LASSO",
+   "criterion": "Chênh R² trên Validation",
+   "value": 1.2751900317908849e-06,
+   "threshold": "<= 0.01",
+   "passed": true
+  },
+  {
+   "model": "LASSO",
+   "criterion": "Đã hội tụ (1 = có)",
+   "value": 1.0,
+   "threshold": "== 1",
+   "passed": true
+  },
+  {
+   "model": "LASSO",
+   "criterion": "Mức tăng hàm mục tiêu lớn nhất",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "passed": true
+  },
+  {
+   "model": "LASSO",
+   "criterion": "Chạy hai lần: chênh hệ số lớn nhất",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "results": [
+  {
+   "task": "clustering",
+   "model": "K-Means",
+   "impl": "Cách 1",
+   "split": "all",
+   "params": {
+    "K": 3
+   },
+   "fit_time": 1.4150884999990012,
+   "predict_time": 0.0023579000007885043,
+   "Inertia": 3171.221927787513,
+   "n_iter": 26.0,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.2979272072578533,
+   "Davies_Bouldin": 1.1523396475064818,
+   "ARI": 0.0798438263795062
+  },
+  {
+   "task": "clustering",
+   "model": "K-Means",
+   "impl": "Cách 2",
+   "split": "all",
+   "params": {
+    "K": 3
+   },
+   "fit_time": 0.36838580000403454,
+   "predict_time": 0.0016271000004053349,
+   "Inertia": 3171.221927787505,
+   "n_iter": 26.0,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.2979272072578533,
+   "Davies_Bouldin": 1.1523396475064818,
+   "ARI": 0.0798438263795062
+  },
+  {
+   "task": "clustering",
+   "model": "K-Means++",
+   "impl": "Cách 1",
+   "split": "all",
+   "params": {
+    "K": 3
+   },
+   "fit_time": 1.6264559000010195,
+   "predict_time": 0.0025601999996069935,
+   "Inertia": 3171.221927787513,
+   "n_iter": 24.0,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.2979272072578533,
+   "Davies_Bouldin": 1.1523396475064818,
+   "ARI": 0.0798438263795062
+  },
+  {
+   "task": "clustering",
+   "model": "K-Means++",
+   "impl": "Cách 2",
+   "split": "all",
+   "params": {
+    "K": 3
+   },
+   "fit_time": 0.4474534000009953,
+   "predict_time": 0.001845099999627564,
+   "Inertia": 3171.2219277875056,
+   "n_iter": 31.0,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.2979272072578533,
+   "Davies_Bouldin": 1.1523396475064818,
+   "ARI": 0.0798438263795062
+  },
+  {
+   "task": "clustering",
+   "model": "Baseline (gán ngẫu nhiên)",
+   "impl": "-",
+   "split": "all",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Inertia": 7738.034700111351,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.0,
+   "Silhouette": -0.007324038491992547,
+   "Davies_Bouldin": 140.8267001232026,
+   "ARI": -3.48010321467559e-05
+  }
+ ],
+ "checks": [
+  {
+   "model": "K-Means",
+   "criterion": "Chênh inertia tốt nhất (%)",
+   "value": 2.437768513559516e-13,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "K-Means",
+   "criterion": "Chênh inertia tốt nhất ở K = 8 (%)",
+   "value": 6.0316632990113535e-05,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "K-Means",
+   "criterion": "Mức tăng inertia lớn nhất giữa hai vòng",
+   "value": 0.0,
+   "threshold": "<= 1e-6",
+   "passed": true
+  },
+  {
+   "model": "K-Means",
+   "criterion": "Chạy hai lần: số nhãn khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  },
+  {
+   "model": "K-Means++",
+   "criterion": "Chênh inertia tốt nhất (%)",
+   "value": 2.2943703657030734e-13,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "K-Means++",
+   "criterion": "Chênh inertia tốt nhất ở K = 8 (%)",
+   "value": 2.0032190861478824e-05,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "K-Means++",
+   "criterion": "Mức tăng inertia lớn nhất giữa hai vòng",
+   "value": 0.0,
+   "threshold": "<= 1e-6",
+   "passed": true
+  },
+  {
+   "model": "K-Means++",
+   "criterion": "Chạy hai lần: số nhãn khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

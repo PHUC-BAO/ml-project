@@ -1,0 +1,154 @@
+{
+ "results": [
+  {
+   "task": "regression",
+   "model": "Baseline (trung bình)",
+   "impl": "-",
+   "split": "train",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "MAE": 13.852724970871119,
+   "RMSE": 17.38931061306581,
+   "R2": 0.0
+  },
+  {
+   "task": "regression",
+   "model": "Baseline (trung bình)",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "MAE": 13.713677194215148,
+   "RMSE": 17.18425866078756,
+   "R2": -0.0004285661112446437
+  },
+  {
+   "task": "regression",
+   "model": "Linear Regression",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lr": 0.2
+   },
+   "fit_time": 15.98235890000069,
+   "predict_time": 0.0002654999998412677,
+   "MAE": 10.050436203690145,
+   "RMSE": 13.08816208748855,
+   "R2": 0.4335095413460045
+  },
+  {
+   "task": "regression",
+   "model": "Linear Regression",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lr": 0.2
+   },
+   "fit_time": 15.98235890000069,
+   "predict_time": 0.0002654999998412677,
+   "MAE": 9.667779312203072,
+   "RMSE": 12.597436950079858,
+   "R2": 0.4623633473223139
+  },
+  {
+   "task": "regression",
+   "model": "Linear Regression",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lr": 0.2
+   },
+   "fit_time": 0.05689849999998842,
+   "predict_time": 0.0009970000000976142,
+   "MAE": 10.04740607554275,
+   "RMSE": 13.087375213147597,
+   "R2": 0.4335776553262015
+  },
+  {
+   "task": "regression",
+   "model": "Linear Regression",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lr": 0.2
+   },
+   "fit_time": 0.05689849999998842,
+   "predict_time": 0.0009970000000976142,
+   "MAE": 9.660484582800633,
+   "RMSE": 12.593644546834954,
+   "R2": 0.46268700491838644
+  },
+  {
+   "task": "regression",
+   "model": "Baseline (trung bình)",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "MAE": 13.757714550543456,
+   "RMSE": 17.308351340429944,
+   "R2": -1.5621432511991884e-06
+  },
+  {
+   "task": "regression",
+   "model": "Linear Regression",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lr": 0.2
+   },
+   "fit_time": 15.98235890000069,
+   "predict_time": 0.0002654999998412677,
+   "MAE": 10.085935258574606,
+   "RMSE": 13.170708927900748,
+   "R2": 0.42096131732192654
+  },
+  {
+   "task": "regression",
+   "model": "Linear Regression",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lr": 0.2
+   },
+   "fit_time": 0.05689849999998842,
+   "predict_time": 0.0009970000000976142,
+   "MAE": 10.084508217522824,
+   "RMSE": 13.165160934867219,
+   "R2": 0.4214490398860451
+  }
+ ],
+ "checks": [
+  {
+   "model": "Linear Regression",
+   "criterion": "Chênh R² trên Validation",
+   "value": 0.0003236575960725574,
+   "threshold": "<= 0.01",
+   "passed": true
+  },
+  {
+   "model": "Linear Regression",
+   "criterion": "Gradient check",
+   "value": 2.731784124351314e-11,
+   "threshold": "< 1e-5",
+   "passed": true
+  },
+  {
+   "model": "Linear Regression",
+   "criterion": "Mức tăng loss lớn nhất giữa hai vòng",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "passed": true
+  },
+  {
+   "model": "Linear Regression",
+   "criterion": "Chạy hai lần: chênh loss lớn nhất trên 500 vòng",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

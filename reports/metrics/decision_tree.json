@@ -1,0 +1,265 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "Decision Tree",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "max_depth": 7,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 1.516055700000834,
+   "predict_time": 0.0015538000006927177,
+   "Accuracy": 0.7997868282284304,
+   "Precision": 0.8115821731312864,
+   "Recall": 0.7672787167328408,
+   "F1_macro": 0.7775941647381687,
+   "ROC_AUC": 0.8647936092284265
+  },
+  {
+   "task": "binary",
+   "model": "Decision Tree",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "max_depth": 7,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 1.516055700000834,
+   "predict_time": 0.0015538000006927177,
+   "Accuracy": 0.7899973815134852,
+   "Precision": 0.7970015500712506,
+   "Recall": 0.7587191501365753,
+   "F1_macro": 0.7679568332940387,
+   "ROC_AUC": 0.8452855411297111
+  },
+  {
+   "task": "binary",
+   "model": "Decision Tree",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "max_depth": 7,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 0.19211170000016864,
+   "predict_time": 0.0015767000004416332,
+   "Accuracy": 0.7997868282284304,
+   "Precision": 0.8115821731312864,
+   "Recall": 0.7672787167328408,
+   "F1_macro": 0.7775941647381687,
+   "ROC_AUC": 0.8647936092284265
+  },
+  {
+   "task": "binary",
+   "model": "Decision Tree",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "max_depth": 7,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 0.19211170000016864,
+   "predict_time": 0.0015767000004416332,
+   "Accuracy": 0.7899973815134852,
+   "Precision": 0.7970015500712506,
+   "Recall": 0.7587191501365753,
+   "F1_macro": 0.7679568332940387,
+   "ROC_AUC": 0.8452937115702612
+  },
+  {
+   "task": "multiclass",
+   "model": "Decision Tree",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "max_depth": 12,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 2.4632620000002134,
+   "predict_time": 0.0021503999996639322,
+   "Accuracy": 0.6743520700100976,
+   "Precision": 0.6406814745487621,
+   "Recall": 0.5426979459075716,
+   "F1_macro": 0.5671272064498422,
+   "ROC_AUC": 0.8516865184516296
+  },
+  {
+   "task": "multiclass",
+   "model": "Decision Tree",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "max_depth": 12,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 2.4632620000002134,
+   "predict_time": 0.0021503999996639322,
+   "Accuracy": 0.5894213144802304,
+   "Precision": 0.48516701451740935,
+   "Recall": 0.4392131266767749,
+   "F1_macro": 0.44602818538761235,
+   "ROC_AUC": 0.7510660169167422
+  },
+  {
+   "task": "multiclass",
+   "model": "Decision Tree",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "max_depth": 12,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 0.3606195000002117,
+   "predict_time": 0.0018049999998765998,
+   "Accuracy": 0.6743520700100976,
+   "Precision": 0.6406814745487621,
+   "Recall": 0.5426979459075716,
+   "F1_macro": 0.5671272064498422,
+   "ROC_AUC": 0.8516865184516296
+  },
+  {
+   "task": "multiclass",
+   "model": "Decision Tree",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "max_depth": 12,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20,
+    "balanced": false
+   },
+   "fit_time": 0.3606195000002117,
+   "predict_time": 0.0018049999998765998,
+   "Accuracy": 0.5894213144802304,
+   "Precision": 0.48516701451740935,
+   "Recall": 0.4392131266767749,
+   "F1_macro": 0.44602818538761235,
+   "ROC_AUC": 0.7505635634300927
+  },
+  {
+   "task": "binary",
+   "model": "Decision Tree",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "max_depth": 7,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20
+   },
+   "fit_time": 1.516055700000834,
+   "predict_time": 0.0015538000006927177,
+   "Accuracy": 0.7664921465968586,
+   "Precision": 0.7720386379295496,
+   "Recall": 0.7317141665061941,
+   "F1_macro": 0.739969474969475,
+   "ROC_AUC": 0.8195991857170368
+  },
+  {
+   "task": "binary",
+   "model": "Decision Tree",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "max_depth": 7,
+    "criterion": "gini",
+    "min_samples_split": 40,
+    "min_samples_leaf": 20
+   },
+   "fit_time": 0.19211170000016864,
+   "predict_time": 0.0015767000004416332,
+   "Accuracy": 0.7664921465968586,
+   "Precision": 0.7720386379295496,
+   "Recall": 0.7317141665061941,
+   "F1_macro": 0.739969474969475,
+   "ROC_AUC": 0.8196020512961588
+  },
+  {
+   "task": "multiclass",
+   "model": "Decision Tree",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "max_depth": 12,
+    "criterion": "gini",
+    "class_weight": null,
+    "min_samples_split": 40,
+    "min_samples_leaf": 20
+   },
+   "fit_time": 2.4632620000002134,
+   "predict_time": 0.0021503999996639322,
+   "Accuracy": 0.5939790575916231,
+   "Precision": 0.5120276848110387,
+   "Recall": 0.44621914938987367,
+   "F1_macro": 0.4578474574012877,
+   "ROC_AUC": 0.7503203048547418
+  },
+  {
+   "task": "multiclass",
+   "model": "Decision Tree",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "max_depth": 12,
+    "criterion": "gini",
+    "class_weight": null,
+    "min_samples_split": 40,
+    "min_samples_leaf": 20
+   },
+   "fit_time": 0.3606195000002117,
+   "predict_time": 0.0018049999998765998,
+   "Accuracy": 0.5942408376963351,
+   "Precision": 0.512559250978077,
+   "Recall": 0.44635399297131917,
+   "F1_macro": 0.4580595121660751,
+   "ROC_AUC": 0.7504741094743045
+  }
+ ],
+ "checks": [
+  {
+   "model": "Decision Tree (nhị phân)",
+   "criterion": "Chênh F1 macro trên Validation",
+   "value": 0.0,
+   "threshold": "<= 0.03",
+   "passed": true
+  },
+  {
+   "model": "Decision Tree (4 lớp)",
+   "criterion": "Chênh F1 macro trên Validation",
+   "value": 0.0,
+   "threshold": "<= 0.03",
+   "passed": true
+  },
+  {
+   "model": "Decision Tree (nhị phân)",
+   "criterion": "Chạy hai lần: số node khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

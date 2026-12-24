@@ -1,0 +1,111 @@
+{
+ "results": [
+  {
+   "task": "clustering_moons",
+   "model": "DBSCAN",
+   "impl": "Cách 1",
+   "split": "all",
+   "params": {
+    "eps": 0.11160838223079203,
+    "min_samples": 5
+   },
+   "fit_time": null,
+   "predict_time": null,
+   "n_clusters": 2.0,
+   "noise_ratio": 0.008000000000000007,
+   "Silhouette": 0.3332542231420222,
+   "Davies_Bouldin": 1.1504192998990557,
+   "ARI": 0.9840795915359629
+  },
+  {
+   "task": "clustering_moons",
+   "model": "DBSCAN",
+   "impl": "Cách 2",
+   "split": "all",
+   "params": {
+    "eps": 0.11160838223079203,
+    "min_samples": 5
+   },
+   "fit_time": null,
+   "predict_time": null,
+   "n_clusters": 2.0,
+   "noise_ratio": 0.008000000000000007,
+   "Silhouette": 0.3332542231420222,
+   "Davies_Bouldin": 1.1504192998990557,
+   "ARI": 0.9840795915359629
+  },
+  {
+   "task": "clustering_moons",
+   "model": "K-Means",
+   "impl": "Cách 2",
+   "split": "all",
+   "params": {
+    "K": 2
+   },
+   "fit_time": null,
+   "predict_time": null,
+   "n_clusters": 2.0,
+   "noise_ratio": 0.0,
+   "Silhouette": 0.48834573232222317,
+   "Davies_Bouldin": 0.7833977004498052,
+   "ARI": 0.2647826420953368
+  },
+  {
+   "task": "clustering",
+   "model": "DBSCAN",
+   "impl": "Cách 1",
+   "split": "all",
+   "params": {
+    "eps": 0.14317552432128378,
+    "min_samples": 14
+   },
+   "fit_time": 5.833290500000658,
+   "predict_time": null,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.014608285882583893,
+   "Silhouette": 0.15543049601159,
+   "Davies_Bouldin": 1.0206577685566394,
+   "ARI": 0.002898851754031329
+  },
+  {
+   "task": "clustering",
+   "model": "DBSCAN",
+   "impl": "Cách 2",
+   "split": "all",
+   "params": {
+    "eps": 0.14317552432128378,
+    "min_samples": 14
+   },
+   "fit_time": 1.7817944999997053,
+   "predict_time": null,
+   "n_clusters": 3.0,
+   "noise_ratio": 0.014608285882583893,
+   "Silhouette": 0.15543049601159,
+   "Davies_Bouldin": 1.0206577685566394,
+   "ARI": 0.002898851754031329
+  }
+ ],
+ "checks": [
+  {
+   "model": "DBSCAN (moons)",
+   "criterion": "ARI giữa hai cách",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "DBSCAN (OULAD)",
+   "criterion": "ARI giữa hai cách",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "DBSCAN (OULAD)",
+   "criterion": "Chạy hai lần: số nhãn khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

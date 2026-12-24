@@ -1,0 +1,178 @@
+{
+ "results": [
+  {
+   "task": "multiclass",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "train",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.4853584651632447,
+   "Precision": 0.12133961629081118,
+   "Recall": 0.25,
+   "F1_macro": 0.16338092000906412,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "multiclass",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.48546739984289083,
+   "Precision": 0.12136684996072271,
+   "Recall": 0.25,
+   "F1_macro": 0.1634056054997356,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "multiclass",
+   "model": "Softmax Regression",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lam": 3.1622776601683795e-05,
+    "class_weight": "balanced"
+   },
+   "fit_time": 45.81853310000042,
+   "predict_time": 0.0010051999997813255,
+   "Accuracy": 0.5070683271625716,
+   "Precision": 0.4866766343341483,
+   "Recall": 0.5448792008949428,
+   "F1_macro": 0.48227160362019394,
+   "ROC_AUC": 0.7955595566577176
+  },
+  {
+   "task": "multiclass",
+   "model": "Softmax Regression",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lam": 3.1622776601683795e-05,
+    "class_weight": "balanced"
+   },
+   "fit_time": 45.81853310000042,
+   "predict_time": 0.0010051999997813255,
+   "Accuracy": 0.5022257135375753,
+   "Precision": 0.4800364588150353,
+   "Recall": 0.5358137498550257,
+   "F1_macro": 0.47467689313425754,
+   "ROC_AUC": 0.7936761437171497
+  },
+  {
+   "task": "multiclass",
+   "model": "Softmax Regression",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lam": 3.1622776601683795e-05,
+    "class_weight": "balanced"
+   },
+   "fit_time": 1.7100102999993396,
+   "predict_time": 0.0013119999994160025,
+   "Accuracy": 0.5066756423202065,
+   "Precision": 0.4869156176831911,
+   "Recall": 0.5442994323629703,
+   "F1_macro": 0.48186999222361787,
+   "ROC_AUC": 0.796870996175212
+  },
+  {
+   "task": "multiclass",
+   "model": "Softmax Regression",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lam": 3.1622776601683795e-05,
+    "class_weight": "balanced"
+   },
+   "fit_time": 1.7100102999993396,
+   "predict_time": 0.0013119999994160025,
+   "Accuracy": 0.5090337784760408,
+   "Precision": 0.48500211223612383,
+   "Recall": 0.5416960204296037,
+   "F1_macro": 0.4809105477501865,
+   "ROC_AUC": 0.7956776321788946
+  },
+  {
+   "task": "multiclass",
+   "model": "Baseline (lớp đa số)",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.48534031413612566,
+   "Precision": 0.12133507853403142,
+   "Recall": 0.25,
+   "F1_macro": 0.16337680648572436,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "multiclass",
+   "model": "Softmax Regression",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lam": 3.1622776601683795e-05,
+    "class_weight": "balanced"
+   },
+   "fit_time": 45.81853310000042,
+   "predict_time": 0.0010051999997813255,
+   "Accuracy": 0.49136125654450263,
+   "Precision": 0.47260749757154097,
+   "Recall": 0.5234665439653456,
+   "F1_macro": 0.4649671448074773,
+   "ROC_AUC": 0.7837244229358595
+  },
+  {
+   "task": "multiclass",
+   "model": "Softmax Regression",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lam": 3.1622776601683795e-05,
+    "class_weight": "balanced"
+   },
+   "fit_time": 1.7100102999993396,
+   "predict_time": 0.0013119999994160025,
+   "Accuracy": 0.4952879581151832,
+   "Precision": 0.47524374806230996,
+   "Recall": 0.5283916963272522,
+   "F1_macro": 0.46881875756939745,
+   "ROC_AUC": 0.7858981160640333
+  }
+ ],
+ "checks": [
+  {
+   "model": "Softmax Regression",
+   "criterion": "Chênh accuracy trên Validation (điểm %)",
+   "value": 0.680806493846553,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "Softmax Regression",
+   "criterion": "Gradient check",
+   "value": 1.9847623206801502e-10,
+   "threshold": "< 1e-5",
+   "passed": true
+  },
+  {
+   "model": "Softmax Regression",
+   "criterion": "Mức tăng loss lớn nhất giữa hai vòng",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "passed": true
+  },
+  {
+   "model": "Softmax Regression",
+   "criterion": "Chạy hai lần: chênh loss lớn nhất trên 500 vòng",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

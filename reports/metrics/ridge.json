@@ -1,0 +1,118 @@
+{
+ "results": [
+  {
+   "task": "regression",
+   "model": "Ridge",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 15.592448900000818,
+   "predict_time": 0.0024834999994709506,
+   "MAE": 10.05558489754576,
+   "RMSE": 13.092156743541818,
+   "R2": 0.4331636899023348
+  },
+  {
+   "task": "regression",
+   "model": "Ridge",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 15.592448900000818,
+   "predict_time": 0.0024834999994709506,
+   "MAE": 9.674812207209156,
+   "RMSE": 12.600823236875282,
+   "R2": 0.46207426683723063
+  },
+  {
+   "task": "regression",
+   "model": "Ridge",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 0.02678329999980633,
+   "predict_time": 0.002858400000150141,
+   "MAE": 10.052401576381627,
+   "RMSE": 13.090272918416046,
+   "R2": 0.43332680186011974
+  },
+  {
+   "task": "regression",
+   "model": "Ridge",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 0.02678329999980633,
+   "predict_time": 0.002858400000150141,
+   "MAE": 9.669337238509556,
+   "RMSE": 12.596934968849286,
+   "R2": 0.4624061938366387
+  },
+  {
+   "task": "regression",
+   "model": "Ridge",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 15.592448900000818,
+   "predict_time": 0.0024834999994709506,
+   "MAE": 10.081699019327237,
+   "RMSE": 13.172252811657739,
+   "R2": 0.4208255583711078
+  },
+  {
+   "task": "regression",
+   "model": "Ridge",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "lam": 0.0001
+   },
+   "fit_time": 0.02678329999980633,
+   "predict_time": 0.002858400000150141,
+   "MAE": 10.080259118098164,
+   "RMSE": 13.167871866390586,
+   "R2": 0.4212107483034624
+  }
+ ],
+ "checks": [
+  {
+   "model": "Ridge",
+   "criterion": "Chênh R² trên Validation",
+   "value": 0.0003319269994080942,
+   "threshold": "<= 0.01",
+   "passed": true
+  },
+  {
+   "model": "Ridge",
+   "criterion": "Gradient check",
+   "value": 3.4654635323558086e-11,
+   "threshold": "< 1e-5",
+   "passed": true
+  },
+  {
+   "model": "Ridge",
+   "criterion": "Mức tăng loss lớn nhất giữa hai vòng",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "passed": true
+  },
+  {
+   "model": "Ridge",
+   "criterion": "Chạy hai lần: chênh loss lớn nhất trên 500 vòng",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

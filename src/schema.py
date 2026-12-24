@@ -70,3 +70,19 @@ def raw_shapes():
 def dictionary():
     return pd.DataFrame([(t, c, d) for t, cols in COLUMNS.items() for c, d in cols.items()],
                         columns=["Bảng", "Cột", "Ý nghĩa"])
+
+
+def write_markdown(path):
+    """Ghi data/DATA_DICTIONARY.md. Chạy: python -m src.schema"""
+    shapes, cols, out = raw_shapes(), dictionary(), ["# Từ điển dữ liệu", ""]
+    for name, s in SOURCES.items():
+        out += [f"## {s['Tên']}", "", *[f"- {k}: {s[k]}" for k in ("Nguồn", "Giấy phép", "Trích dẫn")], ""]
+        for t in [t for t in COLUMNS if (t == "sms") == (name == "SMS")]:
+            rows, n = shapes.loc[t, ["Số dòng", "Số cột"]]
+            out += [f"### {t} ({rows:,} dòng × {n} cột)".replace(",", " "), "", "| Cột | Ý nghĩa |", "|---|---|"]
+            out += [f"| `{c}` | {d} |" for c, d in cols.loc[cols["Bảng"] == t, ["Cột", "Ý nghĩa"]].to_numpy()] + [""]
+    path.write_text("\n".join(out), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    write_markdown(data.RAW.parent / "DATA_DICTIONARY.md")

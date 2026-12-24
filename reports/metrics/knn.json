@@ -1,0 +1,238 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "kNN",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "k": 11,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.0033639000002949615,
+   "predict_time": 13.73817440000039,
+   "Accuracy": 0.792830696735106,
+   "Precision": 0.8182669982778769,
+   "Recall": 0.7527539272590478,
+   "F1_macro": 0.7640583323406471,
+   "ROC_AUC": 0.8744330306501061
+  },
+  {
+   "task": "binary",
+   "model": "kNN",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "k": 11,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.0033639000002949615,
+   "predict_time": 13.73817440000039,
+   "Accuracy": 0.7619795758051846,
+   "Precision": 0.773990847848842,
+   "Recall": 0.722423903096855,
+   "F1_macro": 0.7307843859998646,
+   "ROC_AUC": 0.8066832196925391
+  },
+  {
+   "task": "binary",
+   "model": "kNN",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "k": 11,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.006356699999741977,
+   "predict_time": 0.792273799999748,
+   "Accuracy": 0.792830696735106,
+   "Precision": 0.8182669982778769,
+   "Recall": 0.7527539272590478,
+   "F1_macro": 0.7640583323406471,
+   "ROC_AUC": 0.8744330306501061
+  },
+  {
+   "task": "binary",
+   "model": "kNN",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "k": 11,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.006356699999741977,
+   "predict_time": 0.792273799999748,
+   "Accuracy": 0.7619795758051846,
+   "Precision": 0.773990847848842,
+   "Recall": 0.722423903096855,
+   "F1_macro": 0.7307843859998646,
+   "ROC_AUC": 0.8066832196925391
+  },
+  {
+   "task": "multiclass",
+   "model": "kNN",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "k": 5,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.0032191999998758547,
+   "predict_time": 8.127900000000409,
+   "Accuracy": 0.6847301694154606,
+   "Precision": 0.6678547243600333,
+   "Recall": 0.5457069076965748,
+   "F1_macro": 0.5766357605865509,
+   "ROC_AUC": 0.8867934676151153
+  },
+  {
+   "task": "multiclass",
+   "model": "kNN",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "k": 5,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.0032191999998758547,
+   "predict_time": 8.127900000000409,
+   "Accuracy": 0.5511914113642314,
+   "Precision": 0.42448456029619286,
+   "Recall": 0.3889198892611989,
+   "F1_macro": 0.3913663173783561,
+   "ROC_AUC": 0.6875179685332643
+  },
+  {
+   "task": "multiclass",
+   "model": "kNN",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "k": 5,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.004402200000185985,
+   "predict_time": 0.5610101000002032,
+   "Accuracy": 0.6847301694154606,
+   "Precision": 0.6678547243600333,
+   "Recall": 0.5457069076965748,
+   "F1_macro": 0.5766357605865509,
+   "ROC_AUC": 0.8867934676151153
+  },
+  {
+   "task": "multiclass",
+   "model": "kNN",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "k": 5,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.004402200000185985,
+   "predict_time": 0.5610101000002032,
+   "Accuracy": 0.5511914113642314,
+   "Precision": 0.42448456029619286,
+   "Recall": 0.3889198892611989,
+   "F1_macro": 0.3913663173783561,
+   "ROC_AUC": 0.6875179685332643
+  },
+  {
+   "task": "binary",
+   "model": "kNN",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "k": 11,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.0033639000002949615,
+   "predict_time": 13.73817440000039,
+   "Accuracy": 0.7468586387434555,
+   "Precision": 0.7640663157843333,
+   "Recall": 0.7014381768497886,
+   "F1_macro": 0.7081623973860913,
+   "ROC_AUC": 0.7896596150495632
+  },
+  {
+   "task": "binary",
+   "model": "kNN",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "k": 11,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.006356699999741977,
+   "predict_time": 0.792273799999748,
+   "Accuracy": 0.7468586387434555,
+   "Precision": 0.7640663157843333,
+   "Recall": 0.7014381768497886,
+   "F1_macro": 0.7081623973860913,
+   "ROC_AUC": 0.7896596150495632
+  },
+  {
+   "task": "multiclass",
+   "model": "kNN",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "k": 5,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.0032191999998758547,
+   "predict_time": 8.127900000000409,
+   "Accuracy": 0.5473821989528795,
+   "Precision": 0.4518250887646158,
+   "Recall": 0.395366309745714,
+   "F1_macro": 0.4038959404565809,
+   "ROC_AUC": 0.6817189661371414
+  },
+  {
+   "task": "multiclass",
+   "model": "kNN",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "k": 5,
+    "metric": "manhattan"
+   },
+   "fit_time": 0.004402200000185985,
+   "predict_time": 0.5610101000002032,
+   "Accuracy": 0.5473821989528795,
+   "Precision": 0.4518250887646158,
+   "Recall": 0.395366309745714,
+   "F1_macro": 0.4038959404565809,
+   "ROC_AUC": 0.6817189661371414
+  }
+ ],
+ "checks": [
+  {
+   "model": "kNN (nhị phân)",
+   "criterion": "Tỉ lệ dự đoán trùng nhau trên Validation",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "kNN (nhị phân)",
+   "criterion": "Chạy hai lần: số dự đoán khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  },
+  {
+   "model": "kNN (4 lớp)",
+   "criterion": "Tỉ lệ dự đoán trùng nhau trên Validation",
+   "value": 1.0,
+   "threshold": ">= 0.99",
+   "passed": true
+  },
+  {
+   "model": "kNN (4 lớp)",
+   "criterion": "Chạy hai lần: số dự đoán khác nhau",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

@@ -87,7 +87,7 @@ def classification_plots(y, pred, score, labels, title, name):
     save(name)
 
 
-def tuning_curve(table, x, title, ylabel, name, log=False, group=None):
+def tuning_curve(table, x, title, ylabel, name, log=False):
     """Đường Train / CV / Validation theo một siêu tham số."""
     _, ax = plt.subplots(figsize=(6.5, 3.8))
     for col, lab, c in [("train", "Train", COLORS[0]), ("cv_mean", "5-fold CV", COLORS[1]), ("val", "Validation", COLORS[2])]:
