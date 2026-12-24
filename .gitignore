@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.idea/
+# Dữ liệu thô và đã xử lý được tái tạo bằng scripts/download_data.py và các notebook 01-02
+data/raw/**
+data/processed/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep
