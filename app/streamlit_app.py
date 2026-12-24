@@ -8,7 +8,8 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.demo import CLICK_COLS, PRESETS, advise, build_row, load_bundle, predict, validate  # noqa: E402
+from src import demo_ui as ui  # noqa: E402
+from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, predict, validate, verdict, what_if  # noqa: E402
 from src.preprocess import ORDINAL  # noqa: E402
 
 st.set_page_config(page_title="Cảnh báo sớm kết quả học tập", page_icon="🎓", layout="wide")
@@ -33,8 +34,8 @@ EDU_VI = {"No Formal quals": "Chưa có bằng cấp", "Lower Than A Level": "D�
 AGE_VI = {"0-35": "Dưới 35", "35-55": "35–55", "55<=": "Từ 55"}
 
 DEFAULT = "Đang chững lại"
-for k, v in {"preset": DEFAULT, **PRESETS[DEFAULT]}.items():
-    st.session_state.setdefault(k, v)
+for k, x in {"preset": DEFAULT, **PRESETS[DEFAULT]}.items():
+    st.session_state.setdefault(k, x)
 
 
 def apply_preset():
@@ -42,76 +43,83 @@ def apply_preset():
         st.session_state.update(PRESETS[st.session_state.preset])
 
 
-st.title("Cảnh báo sớm kết quả học tập")
-st.caption("Nhập tình hình của sinh viên tính đến hết ngày 90 của khóa học. Mô hình huấn luyện trên dữ liệu OULAD (The Open University, 2013–2014).")
+def clear_preset():
+    """Sửa số thì hồ sơ không còn là hồ sơ mẫu nữa; bỏ chọn để bấm lại nút là nạp lại được."""
+    st.session_state.preset = None
 
-left, right = st.columns([1.15, 1], gap="large")
 
-with left:
-    st.pills("Hồ sơ mẫu", list(PRESETS), key="preset", on_change=apply_preset)
-    tab1, tab2, tab3 = st.tabs(["Bài đánh giá", "Hoạt động trực tuyến", "Thông tin chung"])
+def student_form():
+    """Bốn nhóm ô nhập; trả về hồ sơ v theo tên cột của dữ liệu huấn luyện."""
     v = {}
-    with tab3:
-        a, b = st.columns(2)
-        v["code_module"] = a.selectbox("Môn học (mã OULAD)", list(B["reference"]), index=1)
-        v["module_presentation_length"] = float(b.selectbox("Kỳ khai giảng", [268, 241], format_func=lambda x: "Tháng 10" if x == 268 else "Tháng 2"))
-        v["highest_education"] = a.selectbox("Trình độ đầu vào", ORDINAL["highest_education"], index=2, format_func=EDU_VI.get)
-        v["age_band"] = b.selectbox("Nhóm tuổi", ORDINAL["age_band"], format_func=AGE_VI.get)
-        v["studied_credits"] = float(a.number_input("Tổng tín chỉ đang học", 30, 655, 60, 10))
-        v["num_of_prev_attempts"] = float(b.number_input("Số lần đã học môn này", 0, 6, 0))
-        v["date_registration"] = -float(a.number_input("Đăng ký trước khai giảng (ngày)", 0, 320, 50))
-        v["region"] = b.selectbox("Vùng cư trú", B["regions"])
-        v["imd_band"] = a.selectbox("Nhóm IMD của nơi ở", [None, *ORDINAL["imd_band"]], format_func=lambda x: "Không rõ" if x is None else x, help="0-10% là nơi khó khăn nhất, 90-100% là ít khó khăn nhất.")
-        v["gender"] = b.selectbox("Giới tính", ["F", "M"], format_func={"F": "Nữ", "M": "Nam"}.get)
-        v["disability"] = "Y" if st.checkbox("Có khai báo khuyết tật") else "N"
-    with tab1:
-        a, b = st.columns(2)
-        v["n_due"] = float(a.number_input("Số bài đã đến hạn", 1, 6, 3))
-        v["n_submitted"] = float(b.number_input("Số bài đã nộp", 0, 6, key="n_submitted"))
-        off = v["n_submitted"] == 0
-        v["early_score_mean"] = float(a.slider("Điểm trung bình các bài đã nộp", 0, 100, key="mean_", disabled=off))
-        v["early_score_min"] = float(b.slider("Điểm thấp nhất", 0, 100, key="min_", disabled=off))
-        v["mean_delay"] = float(a.number_input("Nộp trễ trung bình (ngày, âm = nộp sớm)", -60, 60, key="delay", disabled=off))
-        v["n_banked"] = float(b.number_input("Số bài chuyển điểm từ lần học trước", 0, 6, 0))
-    with tab2:
-        a, b = st.columns(2)
-        v["active_days"] = float(a.number_input("Số ngày có truy cập", 0, 116, key="active_days"))
-        v["days_since_last_active"] = float(b.number_input("Số ngày kể từ lần truy cập cuối", 0, 120, key="days_since_last_active"))
-        v["n_sites"] = float(a.number_input("Số học liệu khác nhau đã mở", 0, 400, key="n_sites"))
-        v["clicks_last_28d"] = float(b.number_input("Lượt nhấp 28 ngày gần đây", 0, 10000, key="clicks_last_28d"))
-        v["clicks_before_start"] = float(a.number_input("Lượt nhấp trước khai giảng", 0, 10000, key="clicks_before_start"))
-        st.markdown("**Lượt nhấp theo loại học liệu (cộng dồn)**")
-        cols = st.columns(4)
-        for i, c in enumerate(CLICK_COLS):
-            v[c] = float(cols[i % 4].number_input(CLICK_VI[c], 0, 20000, key=c))
+    st.subheader("Bài đánh giá", anchor=False)
+    a, b, c = st.columns(3)
+    v["n_due"] = float(a.number_input("Số bài đã đến hạn", 1, 6, 3))
+    v["n_submitted"] = float(b.number_input("Số bài đã nộp", 0, 6, key="n_submitted", on_change=clear_preset))
+    v["n_banked"] = float(c.number_input("Bài chuyển điểm từ lần trước", 0, 6, 0))
+    off = v["n_submitted"] == 0
+    v["early_score_mean"] = float(a.number_input("Điểm trung bình", 0, 100, key="mean_", on_change=clear_preset, disabled=off))
+    v["early_score_min"] = float(b.number_input("Điểm thấp nhất", 0, 100, key="min_", on_change=clear_preset, disabled=off))
+    v["mean_delay"] = float(c.number_input("Nộp trễ trung bình (ngày)", -60, 60, key="delay", on_change=clear_preset, disabled=off, help="Số âm nghĩa là nộp sớm."))
 
-with right:
-    errors = validate(v)
-    if errors:
-        st.error("Dữ liệu nhập chưa hợp lý:\n\n" + "\n".join(f"- {e}" for e in errors))
-        st.stop()
-    row = build_row(v)
-    out = predict(B, C, row)
-    icon, box = {"Cao": ("🔴", st.error), "Cần theo dõi": ("🟠", st.warning), "Thấp": ("🟢", st.success)}[out["level"]]
-    box(f"{icon} **Nguy cơ rớt hoặc bỏ học: {out['level']}**")
-    a, b = st.columns(2)
-    a.metric("Xác suất nguy cơ", "> 99%" if out["risk"] > 0.99 else "< 1%" if out["risk"] < 0.01 else f"{out['risk']:.0%}", help=f"Ngưỡng cảnh báo {B['threshold']:.0%}, ngưỡng cao {B['high']:.0%}.")
-    b.metric("Điểm dự đoán", f"{out['score']:.0f} / 100", help=f"Điểm trung bình các bài còn lại. Sai số tuyệt đối trung bình trên Validation: {B['score_mae']:.1f} điểm.")
-    st.progress(out["risk"])
-    if off:
-        st.caption("Chưa có bài nào được chấm nên điểm dự đoán chỉ xoay quanh mức trung bình chung, độ tin cậy thấp.")
-    elif out["at_risk"]:
-        st.caption("Điểm dự đoán giả định sinh viên tiếp tục nộp bài. Với sinh viên có nguy cơ, hãy ưu tiên cảnh báo hơn con số này.")
+    st.subheader("Hoạt động trực tuyến", anchor=False)
+    a, b, c = st.columns(3)
+    v["active_days"] = float(a.number_input("Số ngày có truy cập", 0, 116, key="active_days", on_change=clear_preset))
+    v["days_since_last_active"] = float(b.number_input("Số ngày từ lần truy cập cuối", 0, 120, key="days_since_last_active", on_change=clear_preset))
+    v["n_sites"] = float(c.number_input("Số học liệu đã mở", 0, 400, key="n_sites", on_change=clear_preset))
+    v["clicks_last_28d"] = float(a.number_input("Lượt nhấp 28 ngày gần đây", 0, 10000, key="clicks_last_28d", on_change=clear_preset))
+    v["clicks_before_start"] = float(b.number_input("Lượt nhấp trước khai giảng", 0, 10000, key="clicks_before_start", on_change=clear_preset))
 
-    prof = C["profile"].loc[out["group"]]
-    st.subheader(f"Nhóm: {out['group'].lower()}")
-    st.write(f"Nhóm này thường có khoảng **{prof.total_clicks:.0f}** lượt nhấp và **{prof.active_days:.0f}** ngày hoạt động tính đến ngày 90; "
-             f"**{prof.ty_le_nguy_co:.0%}** sinh viên trong nhóm rớt hoặc bỏ học.")
+    st.subheader("Lượt nhấp theo loại học liệu", anchor=False, help="Cộng dồn từ đầu khóa đến ngày 90.")
+    cols = st.columns(4)
+    for i, col in enumerate(CLICK_COLS):
+        v[col] = float(cols[i % 4].number_input(CLICK_VI[col], 0, 20000, key=col, on_change=clear_preset))
 
-    st.subheader("Đề xuất hỗ trợ")
-    for level, title, text in advise(row, out, B["reference"][v["code_module"]]):
-        tag = {1: " · ưu tiên cao", 2: " · nên làm", 3: " · cân nhắc"}.get(level, "")
-        st.markdown(f"**{title}**{tag}  \n{text}")
+    st.subheader("Thông tin chung", anchor=False)
+    a, b, c = st.columns(3)
+    v["code_module"] = a.selectbox("Môn học (mã OULAD)", list(B["reference"]), index=1)
+    v["module_presentation_length"] = float(b.selectbox("Kỳ khai giảng", [268, 241], format_func=lambda x: "Tháng 10" if x == 268 else "Tháng 2"))
+    v["highest_education"] = c.selectbox("Trình độ đầu vào", ORDINAL["highest_education"], index=2, format_func=EDU_VI.get)
+    v["age_band"] = a.selectbox("Nhóm tuổi", ORDINAL["age_band"], format_func=AGE_VI.get)
+    v["studied_credits"] = float(b.number_input("Tổng tín chỉ đang học", 30, 655, 60, 10))
+    v["num_of_prev_attempts"] = float(c.number_input("Số lần đã học môn này", 0, 6, 0))
+    v["date_registration"] = -float(a.number_input("Đăng ký trước khai giảng (ngày)", 0, 320, 50))
+    v["region"] = b.selectbox("Vùng cư trú", B["regions"])
+    v["imd_band"] = c.selectbox("Nhóm IMD của nơi ở", [None, *ORDINAL["imd_band"]], format_func=lambda x: "Không rõ" if x is None else x,
+                                help="0-10% là nơi khó khăn nhất, 90-100% là ít khó khăn nhất.")
+    v["gender"] = a.selectbox("Giới tính", ["F", "M"], format_func={"F": "Nữ", "M": "Nam"}.get)
+    v["disability"] = "Y" if st.checkbox("Có khai báo khuyết tật") else "N"
+    return v
 
-    st.caption(f"Mô hình nguy cơ: {B['risk_name']} (ROC-AUC Validation {B['val_auc']:.2f}). Mô hình điểm: {B['score_name']}. "
-               "Kết quả là tương quan thống kê, chỉ dùng để gợi ý hỗ trợ, không thay cho đánh giá của giảng viên.")
+
+st.html(ui.CSS)
+left, right = st.columns([1, 2.6])
+with left, st.container(key="result"):
+    title = st.container()
+    st.pills("Hồ sơ mẫu", list(PRESETS), key="preset", on_change=apply_preset)
+    summary = st.container()
+with right, st.container(key="detail"):
+    alert = st.container()
+    tab_compare, tab_advice, tab_sim, tab_form = st.tabs(["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên"])
+    foot = st.container()
+
+# Ô nhập nằm ở tab cuối nhưng phải đọc trước, vì mọi phần còn lại đều tính từ đó.
+with tab_form:
+    v = student_form()
+title.html(ui.header(v["code_module"]))
+foot.html(ui.footer(B["risk_name"], B["val_auc"], B["score_name"]))
+
+errors = validate(v)
+if errors:
+    alert.error("Dữ liệu nhập chưa hợp lý, hãy sửa ở tab **Thông tin sinh viên**:\n\n" + "\n".join(f"- {e}" for e in errors))
+    summary.html(ui.message("Chưa thể dự đoán vì số liệu nhập mâu thuẫn nhau."))
+    st.stop()
+
+row, ref = build_row(v), B["reference"][v["code_module"]]
+out = predict(B, C, row)
+note = "Chưa có bài được chấm, độ tin cậy thấp" if v["n_submitted"] == 0 else f"Trung bình các bài còn lại, sai số khoảng {B['score_mae']:.0f} điểm"
+summary.html(ui.result(out, verdict(row, out), note, B["threshold"], B["high"]))
+with tab_compare:
+    st.html(ui.bars(compare(row, ref)))
+    st.html(ui.groups(list(C["profile"]["ty_le_nguy_co"].items()), out["group"]))
+tab_advice.html(ui.advice(advise(row, out, ref)))
+tab_sim.html(ui.simulation(what_if(B, C, v, out), out["at_risk"], B["threshold"], B["high"]))

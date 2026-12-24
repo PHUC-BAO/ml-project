@@ -1,17 +1,17 @@
 # Báo cáo kiểm thử
 
-Sinh tự động bởi `scripts/acceptance.py` ngày 2026-12-24 21:48, Python 3.12.10, Windows.
+Sinh tự động bởi `scripts/acceptance.py` ngày 2026-12-24 22:32, Python 3.12.10, Windows.
 
 ## 1. pytest
 
 | Nhóm test | Đạt | Hỏng | Bỏ qua |
 |---|---|---|---|
-| `test_demo.py` | 13 | 0 | 0 |
+| `test_demo.py` | 40 | 0 | 0 |
 | `test_notebooks.py` | 48 | 0 | 0 |
 | `test_preprocess.py` | 21 | 0 | 0 |
 | `test_raw_data.py` | 13 | 0 | 0 |
 | `test_tools.py` | 7 | 0 | 0 |
-| **Tổng** | **102** | **0** | **0** |
+| **Tổng** | **129** | **0** | **0** |
 
 ## 2. Restart & Run All
 

@@ -94,3 +94,74 @@ def advise(row, result, ref):
                 if result["at_risk"] else "Các chỉ số ngang nhóm sinh viên đạt cùng môn. Có thể thử bài nâng cao hoặc hỗ trợ bạn học.")
         out.append((4, "Duy trì nhịp học hiện tại" if not result["at_risk"] else "Trao đổi trực tiếp", text))
     return sorted(out, key=lambda t: t[0])
+
+
+def verdict(row, result):
+    """Một câu kết luận cho người đọc, theo mức nguy cơ và tình trạng hoạt động."""
+    r = row.iloc[0]
+    if result["level"] == "Cao":
+        return ("Sinh viên gần như đã ngưng học, cần liên hệ ngay." if r["days_since_last_active"] >= 28
+                else "Sinh viên đang tụt lại, nên liên hệ trong tuần này.")
+    if result["level"] == "Cần theo dõi":
+        return "Có dấu hiệu chững lại, nên hỏi thăm sớm."
+    return "Sinh viên đang theo kịp môn học." if r["submit_rate"] == 1 else "Nguy cơ còn thấp, nhưng có bài chưa nộp."
+
+
+def compare(row, ref):
+    """So với nhóm sinh viên Đạt/Xuất sắc cùng môn. width, mid: phần trăm chiều dài thanh; low: dưới mốc cần chú ý."""
+    r = row.iloc[0]
+    done, due = int(r["n_submitted"] + r["n_banked"]), int(r["n_due"])
+    med = ref["submit_rate"][1]
+    out = [dict(label="Bài đã nộp", value=f"{done} / {due}", width=100 * r["submit_rate"], mid=100 * med, low=done < due,
+                note=f"Còn thiếu {due - done} bài" if done < due else "Đã nộp đủ", ref="đủ bài" if med == 1 else f"{med:.0%}")]
+    for col, label, scale in [("early_score_mean", "Điểm trung bình", 100), ("active_days", "Số ngày có truy cập", 60),
+                              ("clicks_forumng", "Lượt nhấp diễn đàn", 300)]:
+        (q25, med), x = ref[col], r[col]
+        scale = max(scale, 1.2 * med) if col != "early_score_mean" else 100
+        if np.isnan(x):
+            out.append(dict(label=label, value="–", width=0, mid=100 * med / scale, low=False, note="Chưa có bài nào được chấm", ref=f"{med:.0f}"))
+            continue
+        note = "Thấp hơn 75% nhóm đạt" if x < q25 else "Trong khoảng thường gặp" if x < med else "Từ mức giữa trở lên"
+        out.append(dict(label=label, value=f"{x:.0f}", width=min(100 * x / scale, 100), mid=100 * med / scale, low=bool(x < q25), note=note, ref=f"{med:.0f}"))
+    return out
+
+
+def scenarios(v, ref, at_risk):
+    """Các thay đổi giả định trên hồ sơ v: cải thiện nếu đang có nguy cơ, xấu đi nếu đang ổn. Trả về [(tên, cách đổi, {cột: giá trị mới})]."""
+    out, total = [], sum(v[c] for c in CLICK_COLS)
+    if at_risk:
+        due, miss = int(v["n_due"]), int(v["n_due"] - v["n_submitted"] - v["n_banked"])
+        if miss > 0 and v["n_submitted"] > 0:
+            out.append(("Nộp nốt bài còn thiếu", f"Đủ {due} trên {due} bài", {"n_submitted": v["n_submitted"] + miss}))
+        elif miss > 0:
+            out.append((f"Nộp đủ {miss} bài", "Mỗi bài đạt 60 điểm", dict(n_submitted=float(miss), early_score_mean=60.0, early_score_min=60.0, mean_delay=0.0)))
+        if v["days_since_last_active"] >= 7 or v["active_days"] < ref["active_days"][1]:
+            out.append(("Học lại đều đặn", "Thêm 8 ngày học, 60 lượt nhấp", dict(
+                active_days=v["active_days"] + 8, days_since_last_active=1.0, n_sites=v["n_sites"] + 5,
+                clicks_last_28d=v["clicks_last_28d"] + 60, clicks_oucontent=v["clicks_oucontent"] + 60)))
+        goal = ref["early_score_mean"][0]
+        if v["n_submitted"] > 0 and v["early_score_mean"] < goal:
+            low = max(v["early_score_min"], min(60.0, goal))
+            out.append(("Nâng điểm trung bình", f"Từ {v['early_score_mean']:.0f} lên {goal:.0f}, thấp nhất {low:.0f}", dict(early_score_mean=goal, early_score_min=low)))
+    else:
+        if v["n_submitted"] > 0:
+            left = v["n_submitted"] - 1
+            out.append(("Bỏ lỡ 1 bài", f"Nộp {left + v['n_banked']:.0f} trên {v['n_due']:.0f} bài", {"n_submitted": left}))
+        if v["clicks_last_28d"] > 0:
+            keep = 1 - v["clicks_last_28d"] / total  # bỏ phần hoạt động của 28 ngày cuối, coi như trải đều trên mọi loại học liệu
+            out.append(("Nghỉ học 28 ngày", "Không truy cập trong 4 tuần cuối", {c: v[c] * keep for c in CLICK_COLS} | dict(
+                clicks_last_28d=0.0, days_since_last_active=28.0, active_days=max(1.0, round(v["active_days"] * keep)) if keep > 0 else 0.0,
+                n_sites=v["n_sites"] if keep > 0 else 0.0)))
+    return out
+
+
+def what_if(bundle, clusters, v, result):
+    """Cho mô hình chấm lại hồ sơ theo từng giả định và khi gộp tất cả. Trả về [{name, how, risk}], dòng đầu là hiện tại."""
+    items = scenarios(v, bundle["reference"][v["code_module"]], result["at_risk"])
+    risk = lambda new: predict(bundle, clusters, build_row(v | new))["risk"]
+    out = [dict(name="Hiện tại", how="Hồ sơ đang xem", risk=result["risk"])] + [dict(name=n, how=h, risk=risk(new)) for n, h, new in items]
+    if len(items) > 1:
+        p = risk({k: x for _, _, new in items for k, x in new.items()})
+        how = ("Xuống dưới" if p < bundle["threshold"] else "Vẫn trên") + " ngưỡng cảnh báo" if result["at_risk"] else "Bỏ bài và nghỉ học"
+        out.append(dict(name=("Làm cả hai việc" if len(items) == 2 else "Làm cả ba việc") if result["at_risk"] else "Cả hai cùng lúc", how=how, risk=p))
+    return out

@@ -1,0 +1,21 @@
+[server]
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+# Xanh biển nhạt và trắng; các màu còn lại nằm trong src/demo_ui.py
+[theme]
+base = "light"
+primaryColor = "#0E6A91"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EAF7FC"
+textColor = "#0A3347"
+borderColor = "#5E93AB"
+showWidgetBorder = true
+baseRadius = "8px"
+font = "'Be Vietnam Pro':https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap, 'Segoe UI', sans-serif"
+headingFontSizes = ["26px", "24px", "20px"]

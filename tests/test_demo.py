@@ -1,9 +1,12 @@
-"""Demo: kiểm tra dữ liệu nhập, dựng đặc trưng, dự đoán, đề xuất và giao diện."""
+"""Demo: kiểm tra dữ liệu nhập, dựng đặc trưng, dự đoán, đề xuất, mô phỏng và giao diện."""
+import re
+
 import numpy as np
 import pytest
 
 from src.config import MODELS, ROOT
-from src.demo import CLICK_COLS, PRESETS, advise, build_row, load_bundle, predict, validate
+from src import demo_ui as ui
+from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, predict, scenarios, validate, verdict, what_if
 from src.preprocess import FEATURES, load_features
 
 pytestmark = pytest.mark.skipif(not (MODELS / "demo.joblib").exists(), reason="Chưa chạy notebook 06")
@@ -65,10 +68,83 @@ def test_advice(models):
     assert p == sorted(p)
 
 
-def test_app_runs_and_presets_change_result():
+WEAK = dict(n_submitted=2.0, early_score_mean=58.0, early_score_min=48.0, days_since_last_active=16.0, active_days=18.0, clicks_last_28d=15.0)
+
+
+@pytest.mark.parametrize("change", [{}, WEAK, INACTIVE, {"clicks_last_28d": 380.0}, {"n_submitted": 1.0}, {"n_submitted": 0.0}])
+@pytest.mark.parametrize("module", ["AAA", "BBB", "GGG"])
+def test_scenarios_are_valid_students(models, module, change):
+    """Mọi hồ sơ giả định, kể cả khi gộp, phải hợp lệ và chỉ đổi các cột đã nêu; hồ sơ gốc giữ nguyên."""
+    v = student(code_module=module, **change)
+    before = dict(v)
+    for at_risk in (True, False):
+        items = scenarios(v, models[0]["reference"][module], at_risk)
+        for new in [n for _, _, n in items] + [{k: x for _, _, n in items for k, x in n.items()}]:
+            assert set(new) <= set(v) and validate(v | new) == []
+    assert v == before
+
+
+def test_what_if_uses_model(models):
+    v = student(**WEAK)
+    out = predict(*models, build_row(v))
+    items = what_if(*models, v, out)
+    assert out["at_risk"] and [i["name"] for i in items] == ["Hiện tại", "Nộp nốt bài còn thiếu", "Học lại đều đặn", "Nâng điểm trung bình", "Làm cả ba việc"]
+    assert items[0]["risk"] == out["risk"]
+    assert items[1]["risk"] == predict(*models, build_row(v | {"n_submitted": 3.0}))["risk"]
+    below = items[-1]["risk"] < models[0]["threshold"]
+    assert items[-1]["how"].startswith("Xuống dưới" if below else "Vẫn trên")
+
+
+def test_what_if_for_safe_and_flagged_without_weakness(models):
+    v = student()
+    safe = predict(*models, build_row(v))
+    assert [i["name"] for i in what_if(*models, v, safe)] == ["Hiện tại", "Bỏ lỡ 1 bài", "Nghỉ học 28 ngày", "Cả hai cùng lúc"]
+    only = what_if(*models, v, safe | {"at_risk": True})  # bị cảnh báo dù mọi chỉ số đều ổn: không có gì để mô phỏng
+    assert len(only) == 1 and "trao đổi trực tiếp" in ui.simulation(only, True, 0.48, 0.56)
+
+
+def test_compare_and_verdict(models):
+    ref = models[0]["reference"]["BBB"]
+    weak, none = build_row(student(**WEAK)), build_row(student(**INACTIVE))
+    assert [r["low"] for r in compare(weak, ref)] == [True, True, False, False]
+    assert compare(none, ref)[1]["value"] == "–" and compare(none, ref)[1]["width"] == 0
+    for row in (weak, none, build_row(student(clicks_forumng=9000.0, active_days=116.0))):
+        assert all(0 <= r["width"] <= 100 and 0 <= r["mid"] <= 100 for r in compare(row, ref))
+    texts = {verdict(r, {"level": k}) for r in (weak, none) for k in ("Thấp", "Cần theo dõi", "Cao")}
+    assert len(texts) == 4 and "ngưng học" in verdict(none, {"level": "Cao"})
+
+
+@pytest.mark.parametrize("p,text", [(0.0, "<1%"), (0.1, "10%"), (0.855, "86%"), (0.997, ">99%"), (1.0, ">99%")])
+def test_gauge(p, text):
+    html = ui.gauge(p, 0.48, 0.56)
+    assert ui.escape(text) in html and f"rotate%28{180 * p:.1f}%20160%20158%29" in html and "<svg" not in html
+
+
+APP = str(ROOT / "app" / "streamlit_app.py")
+
+
+def run_app():
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=60).run()
-    assert not at.exception and len(at.metric) == 2
+    return AppTest.from_file(APP, default_timeout=60).run()
+
+
+def html(at):
+    return "".join(h.value for h in at.get("html"))
+
+
+def shown_risk(at):
+    """Xác suất hiện trên đồng hồ nguy cơ."""
+    found = re.findall(r"Xác suất rớt hoặc bỏ học (?:&gt;|&lt;)?(\d+)%", html(at))
+    assert len(found) == 1
+    return float(found[0])
+
+
+def test_app_runs_and_presets_change_result():
+    at = run_app()
+    assert not at.exception and not at.error
+    assert [t.label for t in at.tabs] == ["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên"]
+    for part in ("Điểm dự đoán", "Khác sinh viên đạt môn ở đâu?", "Nhóm tương tác", "Nên làm gì?", "Nếu cải thiện thì sao?", "không thay cho đánh giá của giảng viên"):
+        assert part in html(at), part
     risks = {}
     for name in ("Học đều", "Gần như ngưng học"):
         at.session_state["preset"] = name
@@ -76,13 +152,21 @@ def test_app_runs_and_presets_change_result():
             at.session_state[k] = v
         at.run()
         assert not at.exception
-        risks[name] = float(at.metric[0].value.strip("<>% "))
+        risks[name] = shown_risk(at)
     assert risks["Học đều"] < 30 < 80 < risks["Gần như ngưng học"]
 
 
+def test_app_edit_updates_result_and_clears_preset():
+    at = run_app()
+    before = shown_risk(at)
+    assert at.session_state["preset"] == "Đang chững lại"
+    at.number_input(key="n_submitted").set_value(3).run()
+    assert not at.exception and shown_risk(at) < before and at.session_state["preset"] is None
+
+
 def test_app_reports_inconsistent_input():
-    from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=60).run()
+    at = run_app()
     at.session_state["clicks_last_28d"] = 9999
     at.run()
-    assert not at.exception and at.error and len(at.metric) == 0
+    assert not at.exception and at.error
+    assert "Xác suất rớt hoặc bỏ học" not in html(at) and "Điểm dự đoán" not in html(at)

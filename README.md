@@ -48,7 +48,18 @@ python -m venv .venv
 | Nghiệm thu từ đầu và ghi báo cáo kiểm thử | `.\.venv\Scripts\python scripts\acceptance.py` |
 | Mở demo | `.\.venv\Scripts\python -m streamlit run app\streamlit_app.py` |
 
-Mô hình cho demo đã có sẵn trong `models/`, nên có thể mở demo ngay sau khi cài đặt, không cần tải dữ liệu. Chạy toàn bộ notebook mất khoảng 11 phút trên máy phát triển (3 tiến trình song song; giảm bằng biến môi trường `NB_JOBS` nếu máy ít RAM).
+Mô hình cho demo đã có sẵn trong `models/`, nên có thể mở demo ngay sau khi cài đặt, không cần tải dữ liệu. Phông chữ Be Vietnam Pro được tải từ Google Fonts; khi không có mạng, ứng dụng dùng phông của hệ thống. Chạy toàn bộ notebook mất khoảng 11 phút trên máy phát triển (3 tiến trình song song; giảm bằng biến môi trường `NB_JOBS` nếu máy ít RAM).
+
+## Demo
+
+![Giao diện demo](app/preview.png)
+
+Cột trái luôn hiện xác suất nguy cơ, kết luận và điểm dự đoán; phần chi tiết chia thành bốn tab:
+
+- **So sánh**: sinh viên khác nhóm đạt cùng môn ở đâu, thuộc nhóm tương tác nào.
+- **Nên làm gì**: đề xuất hỗ trợ theo mức ưu tiên.
+- **Nếu thay đổi**: mô hình chấm lại hồ sơ khi giả sử sinh viên nộp đủ bài, học lại hoặc nâng điểm. Đây là ước tính theo tương quan, không phải tác động nhân quả.
+- **Thông tin sinh viên**: các ô nhập; sửa số nào kết quả đổi theo ngay. Ba hồ sơ mẫu là do người viết đặt ra, không phải sinh viên có thật.
 
 ## Thứ tự notebook
 
@@ -95,10 +106,10 @@ ml-project/
 ├── README.md, DECISIONS.md, requirements.txt
 ├── data/        raw/ (không sửa, không đưa vào Git), processed/, DATA_DICTIONARY.md
 ├── notebooks/   01_eda … 06_comparison (giữ nguyên output)
-├── src/         đọc dữ liệu, tiền xử lý, chỉ số, chọn siêu tham số, biểu đồ, logic demo
+├── src/         đọc dữ liệu, tiền xử lý, chỉ số, chọn siêu tham số, biểu đồ, logic và phần nhìn của demo
 ├── tests/       dữ liệu thô, tiền xử lý, notebook, demo
 ├── reports/     figures/, metrics/, summary.md, test_report.md
-├── app/         demo Streamlit
+├── app/         demo Streamlit và cấu hình giao diện (.streamlit/)
 ├── models/      mô hình cho demo
 └── scripts/     tải dữ liệu, chạy notebook, nghiệm thu
 ```

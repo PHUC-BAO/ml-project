@@ -66,3 +66,5 @@ Thêm ba thư mục ngoài mục 4: `app/` (demo Streamlit), `models/` (mô hìn
 - **Permutation importance trên biến gốc** thay cho SHAP: không thêm thư viện, và xáo trộn trước tiền xử lý giúp gộp đúng các cột one-hot của cùng một biến.
 - **Demo dùng bản scikit-learn** của mô hình tốt nhất theo Validation; kết quả tương đương Cách 1 nhưng phục vụ nhanh hơn. Ngưỡng cảnh báo chọn theo F1 macro trên Validation, ngưỡng "cao" là mức nhỏ nhất đạt precision ≥ 85%.
 - **Đề xuất hỗ trợ là quy tắc**, so sinh viên với nhóm Đạt/Xuất sắc cùng môn trong Train. Đây không phải khuyến nghị nhân quả.
+- **Giao diện demo xanh biển nhạt và trắng, gọn trong một màn hình**: kết quả nằm cố định bên trái để thấy ngay thay đổi khi sửa số; đỏ chỉ dùng cho cảnh báo và luôn đi kèm biểu tượng, chữ. Dùng hai cột thay cho thanh bên của Streamlit vì trên điện thoại thanh bên bị thu gọn, làm mất phần kết quả.
+- **"Nếu thay đổi"** chấm lại hồ sơ bằng chính mô hình đã huấn luyện. Mức thay đổi (thêm 8 ngày học và 60 lượt nhấp, mỗi bài 60 điểm, nâng điểm lên phân vị 25% của nhóm đạt) là giả định do người viết chọn để minh họa, không ước lượng từ dữ liệu.
