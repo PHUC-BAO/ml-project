@@ -4,7 +4,7 @@ import re
 import numpy as np
 import pytest
 
-from src.config import MODELS, ROOT
+from src.config import MODELS, PROCESSED, ROOT
 from src import demo_ui as ui
 from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, predict, scenarios, validate, verdict, what_if
 from src.preprocess import FEATURES, load_features
@@ -30,6 +30,7 @@ def models():
     return load_bundle()
 
 
+@pytest.mark.skipif(not (PROCESSED / "features.pkl").exists(), reason="Chưa chạy notebook 01–02")
 def test_row_matches_training_features():
     """Dựng lại đặc trưng từ dữ liệu thật phải cho đúng giá trị đã dùng khi huấn luyện."""
     df = load_features().sample(300, random_state=0)
