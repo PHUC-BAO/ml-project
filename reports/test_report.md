@@ -1,26 +1,27 @@
 # Báo cáo kiểm thử
 
-Sinh tự động bởi `scripts/acceptance.py` ngày 2026-12-24 22:32, Python 3.12.10, Windows.
+Sinh tự động bởi `scripts/acceptance.py` ngày 2026-12-29 12:53, Python 3.12.10, Windows.
 
 ## 1. pytest
 
 | Nhóm test | Đạt | Hỏng | Bỏ qua |
 |---|---|---|---|
 | `test_demo.py` | 40 | 0 | 0 |
-| `test_notebooks.py` | 48 | 0 | 0 |
+| `test_nn.py` | 13 | 0 | 0 |
+| `test_notebooks.py` | 56 | 0 | 0 |
 | `test_preprocess.py` | 21 | 0 | 0 |
-| `test_raw_data.py` | 13 | 0 | 0 |
+| `test_raw_data.py` | 14 | 0 | 0 |
 | `test_tools.py` | 7 | 0 | 0 |
-| **Tổng** | **129** | **0** | **0** |
+| **Tổng** | **151** | **0** | **0** |
 
 ## 2. Restart & Run All
 
-- Notebook chạy sạch từ đầu: 20/20
-- Thời gian: 10.8 phút
-- So với lần chạy trước (14 file kết quả): 1 khác biệt
-- /kmeans/results[3]/n_iter: 25.0 → 31.0
+- Notebook chạy sạch từ đầu: 24/24
+- Thời gian: 30.7 phút
+- So với lần chạy trước (14 file kết quả): 0 khác biệt
+- File kết quả mới, chưa có lần chạy trước để so: multimodal, multitask
 
-## 3. Đối chiếu Cách 1 với Cách 2 và tính đúng của thuật toán: 53/53 đạt
+## 3. Đối chiếu Cách 1 với Cách 2 và tính đúng của thuật toán: 65/65 đạt
 
 | Mô hình | Tiêu chí | Giá trị | Ngưỡng | Kết quả |
 |---|---|---|---|---|
@@ -56,9 +57,21 @@ Sinh tự động bởi `scripts/acceptance.py` ngày 2026-12-24 22:32, Python 3
 | Logistic Regression | Gradient check | 4.57e-11 | < 1e-5 | Đạt |
 | Logistic Regression | Mức tăng loss lớn nhất giữa hai vòng | 0 | <= 1e-9 | Đạt |
 | Logistic Regression | Chạy hai lần: chênh loss lớn nhất trên 500 vòng | 0 | == 0 | Đạt |
+| Multimodal | Chênh accuracy trên Validation (điểm %) | 0 | <= 2 | Đạt |
+| Multimodal | Chênh R² trên Validation | 0 | <= 0.01 | Đạt |
+| Multimodal | Gradient check (khối tham số tệ nhất) | 8.568e-09 | < 1e-5 | Đạt |
+| Multimodal | Mất mát epoch cuối / epoch đầu | 0.66 | < 1 | Đạt |
+| Multimodal | Conv1D tự viết so với torch.conv1d: chênh lớn nhất | 0 | < 1e-12 | Đạt |
+| Multimodal | Chạy hai lần: chênh mất mát epoch đầu | 0 | == 0 | Đạt |
 | Multinomial NB (SMS) | Tỉ lệ dự đoán trùng nhau trên Validation | 1 | >= 0.99 | Đạt |
 | Multinomial NB (OULAD) | Tỉ lệ dự đoán trùng nhau trên Validation | 1 | >= 0.99 | Đạt |
 | Multinomial NB (SMS) | Chạy hai lần: chênh log θ lớn nhất | 0 | == 0 | Đạt |
+| Multi-task | Chênh accuracy trên Validation (điểm %) | 0 | <= 2 | Đạt |
+| Multi-task | Chênh R² trên Validation | 0 | <= 0.01 | Đạt |
+| Multi-task | Gradient check | 1.995e-10 | < 1e-5 | Đạt |
+| Multi-task | Mất mát epoch cuối / epoch đầu | 0.7042 | < 1 | Đạt |
+| Multi-task | Gradient vào đầu điểm từ các dòng thiếu nhãn | 0 | == 0 | Đạt |
+| Multi-task | Chạy hai lần: chênh mất mát lớn nhất trên 3 epoch | 0 | == 0 | Đạt |
 | PCA | Chênh tỉ lệ phương sai lớn nhất so với scikit-learn | 1.18e-16 | < 1e-8 | Đạt |
 | PCA | Chênh tọa độ chiếu lớn nhất (bỏ qua dấu) | 4.396e-14 | < 1e-6 | Đạt |
 | PCA | Chạy hai lần: chênh lớn nhất | 0 | == 0 | Đạt |
@@ -88,5 +101,8 @@ Sinh tự động bởi `scripts/acceptance.py` ngày 2026-12-24 22:32, Python 3
 - **Multinomial NB trên lượt nhấp OULAD có accuracy thấp hơn baseline** (F1 macro thì cao hơn). Nguyên nhân được kiểm chứng trong notebook: tín hiệu nằm ở số lượng lượt nhấp, không ở cơ cấu.
 - **DBSCAN không tìm ra mức tương tác có ý nghĩa trên OULAD**; hai cụm lớn chỉ phản ánh việc có truy cập đúng ngày 90 hay không.
 - **Chưa kiểm tra theo thời gian**: chưa huấn luyện trên khóa 2013 rồi thử trên khóa 2014.
+- **Phần Multi-task và Multimodal (thư mục 07)**: lưới siêu tham số đã được nới lại vài lần trong lúc phát triển theo kết quả CV và Validation, và ô Test chạy lại cùng notebook. Mốc 30 epoch vẫn là mép lưới với nhiều mạng, nên có thể còn dư địa cải thiện nhỏ. Mỗi mạng chỉ huấn luyện với một seed.
+- **"Multimodal" là bảng + chuỗi thời gian**, không có ảnh, âm thanh hay văn bản, vì OULAD không có các loại dữ liệu này.
+- **Cách 2 của phần này dùng PyTorch**, cùng trọng số khởi tạo và thứ tự lô với Cách 1. Hai cách vì thế trùng nhau tới sai số làm tròn; phép đối chiếu kiểm tra tính đúng của mã tự viết, không phải độ ổn định khi đổi khởi tạo.
 - **Giải thích mô hình** dùng permutation importance, không dùng SHAP.
 - Các class tự xây dựng nằm trong notebook theo yêu cầu, nên phần đối chiếu hai cách chạy bằng ô kiểm thử trong notebook; pytest kiểm tra dữ liệu, tiền xử lý, demo và kết quả của các ô đó.

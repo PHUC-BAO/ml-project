@@ -1,0 +1,790 @@
+{
+ "results": [
+  {
+   "task": "binary",
+   "model": "Baseline",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.6040848389630793,
+   "Precision": 0.30204241948153965,
+   "Recall": 0.5,
+   "F1_macro": 0.37659157688540645,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "regression",
+   "model": "Baseline",
+   "impl": "-",
+   "split": "val",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "MAE": 13.713677194215148,
+   "RMSE": 17.18425866078756,
+   "R2": -0.0004285661112446437
+  },
+  {
+   "task": "binary",
+   "model": "Chỉ bảng",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Chỉ bảng",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 1.2399605000100564,
+   "predict_time": 0.06648099998710677,
+   "Accuracy": 0.794177044766072,
+   "Precision": 0.8071955518802229,
+   "Recall": 0.7600470206436103,
+   "F1_macro": 0.7703398299513267,
+   "ROC_AUC": 0.8555084591485543
+  },
+  {
+   "task": "regression",
+   "model": "Chỉ bảng",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Chỉ bảng",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 1.2399605000100564,
+   "predict_time": 0.06648099998710677,
+   "MAE": 9.017914802056652,
+   "RMSE": 12.210937640646984,
+   "R2": 0.5069019368559893
+  },
+  {
+   "task": "binary",
+   "model": "Chỉ bảng",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Chỉ bảng",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 1.2399605000100564,
+   "predict_time": 0.030587199988076463,
+   "Accuracy": 0.7975909924063891,
+   "Precision": 0.8063899278944087,
+   "Recall": 0.7664857989142775,
+   "F1_macro": 0.776227545622804,
+   "ROC_AUC": 0.8551727775828339
+  },
+  {
+   "task": "regression",
+   "model": "Chỉ bảng",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Chỉ bảng",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 1.2399605000100564,
+   "predict_time": 0.030587199988076463,
+   "MAE": 9.014225100743886,
+   "RMSE": 12.04317394577585,
+   "R2": 0.5086325317019749
+  },
+  {
+   "task": "binary",
+   "model": "Chỉ chuỗi",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Chỉ chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 15.899592100002337,
+   "predict_time": 0.2861208000103943,
+   "Accuracy": 0.7379670144732413,
+   "Precision": 0.7637561148432588,
+   "Recall": 0.687026648860486,
+   "F1_macro": 0.6916151741330246,
+   "ROC_AUC": 0.7966595134299872
+  },
+  {
+   "task": "regression",
+   "model": "Chỉ chuỗi",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Chỉ chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 15.899592100002337,
+   "predict_time": 0.2861208000103943,
+   "MAE": 12.236550451741413,
+   "RMSE": 15.896432012879188,
+   "R2": 0.16433043820102478
+  },
+  {
+   "task": "binary",
+   "model": "Chỉ chuỗi",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Chỉ chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 15.899592100002337,
+   "predict_time": 0.052957800013246015,
+   "Accuracy": 0.7365802566116785,
+   "Precision": 0.7589284649314278,
+   "Recall": 0.6867005868956454,
+   "F1_macro": 0.6914184786799291,
+   "ROC_AUC": 0.790149544863459
+  },
+  {
+   "task": "regression",
+   "model": "Chỉ chuỗi",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Chỉ chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 15.899592100002337,
+   "predict_time": 0.052957800013246015,
+   "MAE": 12.255621040067453,
+   "RMSE": 15.916919349238041,
+   "R2": 0.14169327927078834
+  },
+  {
+   "task": "binary",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 17.86546269999235,
+   "predict_time": 0.25952930000494234,
+   "Accuracy": 0.8023673286211153,
+   "Precision": 0.8105319305937256,
+   "Recall": 0.7724428135051364,
+   "F1_macro": 0.7821620204234776,
+   "ROC_AUC": 0.871274504294146
+  },
+  {
+   "task": "regression",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 17.86546269999235,
+   "predict_time": 0.25952930000494234,
+   "MAE": 8.982429635757207,
+   "RMSE": 12.14123542176873,
+   "R2": 0.5125152541938618
+  },
+  {
+   "task": "binary",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 17.86546269999235,
+   "predict_time": 0.05479890000424348,
+   "Accuracy": 0.8101597276774024,
+   "Precision": 0.8161856155627962,
+   "Recall": 0.7829285955098699,
+   "F1_macro": 0.7922256824072442,
+   "ROC_AUC": 0.8742127708859395
+  },
+  {
+   "task": "regression",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 17.86546269999235,
+   "predict_time": 0.05479890000424348,
+   "MAE": 8.92200178193517,
+   "RMSE": 11.903096121009446,
+   "R2": 0.5199965453590308
+  },
+  {
+   "task": "binary",
+   "model": "Bảng đầy đủ",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Bảng đầy đủ",
+    "lam": 0.001,
+    "epochs": 30
+   },
+   "fit_time": 1.7683339999930467,
+   "predict_time": 0.05637940001906827,
+   "Accuracy": 0.8067429597217547,
+   "Precision": 0.8200589026598541,
+   "Recall": 0.7745501513201214,
+   "F1_macro": 0.7853213498243181,
+   "ROC_AUC": 0.8764211792878263
+  },
+  {
+   "task": "regression",
+   "model": "Bảng đầy đủ",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Bảng đầy đủ",
+    "lam": 0.001,
+    "epochs": 30
+   },
+   "fit_time": 1.7683339999930467,
+   "predict_time": 0.05637940001906827,
+   "MAE": 8.769011541486131,
+   "RMSE": 11.96115811473107,
+   "R2": 0.5268686423811221
+  },
+  {
+   "task": "binary",
+   "model": "Bảng đầy đủ",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Bảng đầy đủ",
+    "lam": 0.001,
+    "epochs": 30
+   },
+   "fit_time": 1.7683339999930467,
+   "predict_time": 0.010911199991824105,
+   "Accuracy": 0.8036135113904164,
+   "Precision": 0.8139181230564048,
+   "Recall": 0.7726101891413986,
+   "F1_macro": 0.7827689864873474,
+   "ROC_AUC": 0.8699191327063022
+  },
+  {
+   "task": "regression",
+   "model": "Bảng đầy đủ",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Bảng đầy đủ",
+    "lam": 0.001,
+    "epochs": 30
+   },
+   "fit_time": 1.7683339999930467,
+   "predict_time": 0.010911199991824105,
+   "MAE": 8.827798087455468,
+   "RMSE": 11.968030947364394,
+   "R2": 0.5147451454802638
+  },
+  {
+   "task": "binary",
+   "model": "Bảng đầy đủ + chuỗi",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Bảng đầy đủ + chuỗi",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 12.12959010002669,
+   "predict_time": 0.2679430000134744,
+   "Accuracy": 0.8077527207449793,
+   "Precision": 0.8181766100749243,
+   "Recall": 0.7773396491403792,
+   "F1_macro": 0.7876154003817761,
+   "ROC_AUC": 0.8765055643831896
+  },
+  {
+   "task": "regression",
+   "model": "Bảng đầy đủ + chuỗi",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {
+    "net": "Bảng đầy đủ + chuỗi",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 12.12959010002669,
+   "predict_time": 0.2679430000134744,
+   "MAE": 8.818397847419362,
+   "RMSE": 11.868366958176013,
+   "R2": 0.5341809969979808
+  },
+  {
+   "task": "binary",
+   "model": "Bảng đầy đủ + chuỗi",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Bảng đầy đủ + chuỗi",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 12.12959010002669,
+   "predict_time": 0.05722730001434684,
+   "Accuracy": 0.8020424194815396,
+   "Precision": 0.8094505764904387,
+   "Recall": 0.7725633166140318,
+   "F1_macro": 0.7821129331985786,
+   "ROC_AUC": 0.8709904638058084
+  },
+  {
+   "task": "regression",
+   "model": "Bảng đầy đủ + chuỗi",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {
+    "net": "Bảng đầy đủ + chuỗi",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 12.12959010002669,
+   "predict_time": 0.05722730001434684,
+   "MAE": 8.970457795068969,
+   "RMSE": 11.975941033192504,
+   "R2": 0.5141034900512569
+  },
+  {
+   "task": "binary",
+   "model": "Ghép muộn",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {},
+   "fit_time": 17.139552600012394,
+   "predict_time": 0.32704430000740103,
+   "Accuracy": 0.7862111522495232,
+   "Precision": 0.8205094572265128,
+   "Recall": 0.7417558505365611,
+   "F1_macro": 0.7527354840862988,
+   "ROC_AUC": 0.8679667348769652
+  },
+  {
+   "task": "regression",
+   "model": "Ghép muộn",
+   "impl": "Cách 1",
+   "split": "train",
+   "params": {},
+   "fit_time": 17.139552600012394,
+   "predict_time": 0.32704430000740103,
+   "MAE": 9.894290023878135,
+   "RMSE": 13.030662036028495,
+   "R2": 0.4384761177885915
+  },
+  {
+   "task": "binary",
+   "model": "Ghép muộn",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {},
+   "fit_time": 17.139552600012394,
+   "predict_time": 0.05981380000594072,
+   "Accuracy": 0.7944488085886358,
+   "Precision": 0.8259964879719334,
+   "Recall": 0.7523754480841607,
+   "F1_macro": 0.7640897236757627,
+   "ROC_AUC": 0.8646527820780097
+  },
+  {
+   "task": "regression",
+   "model": "Ghép muộn",
+   "impl": "Cách 1",
+   "split": "val",
+   "params": {},
+   "fit_time": 17.139552600012394,
+   "predict_time": 0.05981380000594072,
+   "MAE": 9.825403243880498,
+   "RMSE": 12.88835329061188,
+   "R2": 0.43724502078416705
+  },
+  {
+   "task": "binary",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 13.19471720000729,
+   "predict_time": 0.10010239999974146,
+   "Accuracy": 0.8023673286211153,
+   "Precision": 0.8105319305937256,
+   "Recall": 0.7724428135051364,
+   "F1_macro": 0.7821620204234776,
+   "ROC_AUC": 0.871274504294146
+  },
+  {
+   "task": "regression",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 2",
+   "split": "train",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 13.19471720000729,
+   "predict_time": 0.10010239999974146,
+   "MAE": 8.982429635757207,
+   "RMSE": 12.141235421768728,
+   "R2": 0.5125152541938618
+  },
+  {
+   "task": "binary",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 13.19471720000729,
+   "predict_time": 0.02384219999657944,
+   "Accuracy": 0.8101597276774024,
+   "Precision": 0.8161856155627962,
+   "Recall": 0.7829285955098699,
+   "F1_macro": 0.7922256824072442,
+   "ROC_AUC": 0.8742127708859395
+  },
+  {
+   "task": "regression",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 2",
+   "split": "val",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 13.19471720000729,
+   "predict_time": 0.02384219999657944,
+   "MAE": 8.922001781935172,
+   "RMSE": 11.903096121009446,
+   "R2": 0.5199965453590308
+  },
+  {
+   "task": "binary",
+   "model": "Baseline",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "Accuracy": 0.6041884816753926,
+   "Precision": 0.3020942408376963,
+   "Recall": 0.5,
+   "F1_macro": 0.3766318537859008,
+   "ROC_AUC": 0.5
+  },
+  {
+   "task": "regression",
+   "model": "Baseline",
+   "impl": "-",
+   "split": "test",
+   "params": {},
+   "fit_time": null,
+   "predict_time": null,
+   "MAE": 13.757714550543456,
+   "RMSE": 17.308351340429944,
+   "R2": -1.5621432511991884e-06
+  },
+  {
+   "task": "binary",
+   "model": "Chỉ bảng",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Chỉ bảng",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 1.2399605000100564,
+   "predict_time": 0.01475370000116527,
+   "Accuracy": 0.7756544502617801,
+   "Precision": 0.7872142377152312,
+   "Recall": 0.7389543387160371,
+   "F1_macro": 0.7482179854777766,
+   "ROC_AUC": 0.8299350430524607
+  },
+  {
+   "task": "regression",
+   "model": "Chỉ bảng",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Chỉ bảng",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 1.2399605000100564,
+   "predict_time": 0.01475370000116527,
+   "MAE": 9.131274230170732,
+   "RMSE": 12.410321626677053,
+   "R2": 0.4858908333284824
+  },
+  {
+   "task": "binary",
+   "model": "Chỉ chuỗi",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Chỉ chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 15.899592100002337,
+   "predict_time": 0.07281169999623671,
+   "Accuracy": 0.7225130890052356,
+   "Precision": 0.7454237914564121,
+   "Recall": 0.6689734578599397,
+   "F1_macro": 0.6708022078333009,
+   "ROC_AUC": 0.7729836639065409
+  },
+  {
+   "task": "regression",
+   "model": "Chỉ chuỗi",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Chỉ chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 15.899592100002337,
+   "predict_time": 0.07281169999623671,
+   "MAE": 12.380271280814735,
+   "RMSE": 16.23991326934935,
+   "R2": 0.1196473317910266
+  },
+  {
+   "task": "binary",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 17.86546269999235,
+   "predict_time": 0.07432069999049418,
+   "Accuracy": 0.7863874345549738,
+   "Precision": 0.7953141711229947,
+   "Recall": 0.7531968400685904,
+   "F1_macro": 0.7626522713234676,
+   "ROC_AUC": 0.849294322485397
+  },
+  {
+   "task": "regression",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 17.86546269999235,
+   "predict_time": 0.07432069999049418,
+   "MAE": 9.019885796583674,
+   "RMSE": 12.259403420431939,
+   "R2": 0.4983186608599196
+  },
+  {
+   "task": "binary",
+   "model": "Bảng đầy đủ",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Bảng đầy đủ",
+    "lam": 0.001,
+    "epochs": 30
+   },
+   "fit_time": 1.7683339999930467,
+   "predict_time": 0.011877699987962842,
+   "Accuracy": 0.7869109947643979,
+   "Precision": 0.7984927458392163,
+   "Recall": 0.7522615150431442,
+   "F1_macro": 0.7620838027416814,
+   "ROC_AUC": 0.8507445920790808
+  },
+  {
+   "task": "regression",
+   "model": "Bảng đầy đủ",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Bảng đầy đủ",
+    "lam": 0.001,
+    "epochs": 30
+   },
+   "fit_time": 1.7683339999930467,
+   "predict_time": 0.011877699987962842,
+   "MAE": 8.89212984264969,
+   "RMSE": 12.247406397026653,
+   "R2": 0.49930006878442246
+  },
+  {
+   "task": "binary",
+   "model": "Bảng đầy đủ + chuỗi",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Bảng đầy đủ + chuỗi",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 12.12959010002669,
+   "predict_time": 0.06712880000122823,
+   "Accuracy": 0.7840314136125655,
+   "Precision": 0.7934696319071007,
+   "Recall": 0.7501065995433414,
+   "F1_macro": 0.7595456706432617,
+   "ROC_AUC": 0.8513182810193209
+  },
+  {
+   "task": "regression",
+   "model": "Bảng đầy đủ + chuỗi",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {
+    "net": "Bảng đầy đủ + chuỗi",
+    "lam": 0.001,
+    "epochs": 20
+   },
+   "fit_time": 12.12959010002669,
+   "predict_time": 0.06712880000122823,
+   "MAE": 8.977491110113968,
+   "RMSE": 12.206142922722028,
+   "R2": 0.5026682617895564
+  },
+  {
+   "task": "binary",
+   "model": "Ghép muộn",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {},
+   "fit_time": 17.139552600012394,
+   "predict_time": 0.06927960002212785,
+   "Accuracy": 0.774869109947644,
+   "Precision": 0.8114751140875583,
+   "Recall": 0.7275837207596307,
+   "F1_macro": 0.7372151978117158,
+   "ROC_AUC": 0.8411305741245083
+  },
+  {
+   "task": "regression",
+   "model": "Ghép muộn",
+   "impl": "Cách 1",
+   "split": "test",
+   "params": {},
+   "fit_time": 17.139552600012394,
+   "predict_time": 0.06927960002212785,
+   "MAE": 9.988374171665216,
+   "RMSE": 13.276846711952091,
+   "R2": 0.4115912042984008
+  },
+  {
+   "task": "binary",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 13.19471720000729,
+   "predict_time": 0.027734600007534027,
+   "Accuracy": 0.7863874345549738,
+   "Precision": 0.7953141711229947,
+   "Recall": 0.7531968400685904,
+   "F1_macro": 0.7626522713234676,
+   "ROC_AUC": 0.849294322485397
+  },
+  {
+   "task": "regression",
+   "model": "Bảng + chuỗi",
+   "impl": "Cách 2",
+   "split": "test",
+   "params": {
+    "net": "Bảng + chuỗi",
+    "lam": 0.003,
+    "epochs": 30
+   },
+   "fit_time": 13.19471720000729,
+   "predict_time": 0.027734600007534027,
+   "MAE": 9.019885796583674,
+   "RMSE": 12.259403420431939,
+   "R2": 0.4983186608599196
+  }
+ ],
+ "checks": [
+  {
+   "model": "Multimodal",
+   "criterion": "Chênh accuracy trên Validation (điểm %)",
+   "value": 0.0,
+   "threshold": "<= 2",
+   "passed": true
+  },
+  {
+   "model": "Multimodal",
+   "criterion": "Chênh R² trên Validation",
+   "value": 0.0,
+   "threshold": "<= 0.01",
+   "passed": true
+  },
+  {
+   "model": "Multimodal",
+   "criterion": "Gradient check (khối tham số tệ nhất)",
+   "value": 8.567806607564595e-09,
+   "threshold": "< 1e-5",
+   "passed": true
+  },
+  {
+   "model": "Multimodal",
+   "criterion": "Mất mát epoch cuối / epoch đầu",
+   "value": 0.6600054124832241,
+   "threshold": "< 1",
+   "passed": true
+  },
+  {
+   "model": "Multimodal",
+   "criterion": "Conv1D tự viết so với torch.conv1d: chênh lớn nhất",
+   "value": 0.0,
+   "threshold": "< 1e-12",
+   "passed": true
+  },
+  {
+   "model": "Multimodal",
+   "criterion": "Chạy hai lần: chênh mất mát epoch đầu",
+   "value": 0.0,
+   "threshold": "== 0",
+   "passed": true
+  }
+ ]
+}

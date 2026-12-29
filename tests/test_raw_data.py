@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from src import data, schema
-from src.config import KEY
+from src.config import CLICK_KINDS, CUTOFF, KEY, SEQ_DAYS
 
 EXPECTED_ROWS = {"courses": 22, "assessments": 206, "vle": 6364, "studentInfo": 32593,
                  "studentRegistration": 32593, "studentAssessment": 173912, "studentVle": 10655280, "sms": 5574}
@@ -68,3 +68,24 @@ def test_target_uses_only_assessments_after_cutoff():
     assert f["score_after"][row] == pytest.approx(np.average(late.score, weights=late.weight))
     early = m[(m.date <= 90) & (m.date_submitted <= 90) & (m.is_banked == 0)]
     assert f["early_score_mean"][row] == pytest.approx(early.score.mean())
+
+
+def test_daily_clicks_match_naive_groupby():
+    """Chuỗi theo ngày trùng với groupby thông thường, kết thúc đúng ngày 90 và không chứa ngày sau đó."""
+    enrol, _ = data.build_enrolments()
+    sub = enrol[(enrol.code_module == "AAA") & (enrol.code_presentation == "2013J")].reset_index(drop=True)
+    q = data.daily_clicks(sub)
+    assert q.shape == (len(sub), len(CLICK_KINDS), SEQ_DAYS)
+    raw = pd.read_csv(data.OULAD / "studentVle.csv", nrows=400_000)
+    raw = raw[(raw.code_module == "AAA") & (raw.code_presentation == "2013J")]
+    kind = data.load_table("vle").set_index("id_site").activity_type
+    raw["kind"] = kind.reindex(raw.id_site).where(lambda k: k.isin(CLICK_KINDS), "other").to_numpy()
+    g = raw.groupby(["id_student", "kind", "date"]).sum_click.sum()
+    start = CUTOFF - SEQ_DAYS + 1
+    want = np.zeros_like(q)
+    row = {s: i for i, s in enumerate(sub.id_student)}
+    for (s, k, d), c in g.items():
+        if s in row and start <= d <= CUTOFF:
+            want[row[s], CLICK_KINDS.index(k), d - start] = c
+    np.testing.assert_array_equal(q, want)
+    assert (raw.date > CUTOFF).any() and q[:, :, -1].sum() > 0

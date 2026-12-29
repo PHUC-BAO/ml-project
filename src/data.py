@@ -8,7 +8,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from .config import CLICK_TYPES, CUTOFF, KEY, RAW
+from .config import CLICK_KINDS, CLICK_TYPES, CUTOFF, KEY, RAW, SEQ_DAYS
 
 OULAD = RAW / "oulad"
 SMS_FILE = RAW / "sms" / "SMSSpamCollection"
@@ -38,22 +38,18 @@ def iter_vle(chunksize=1_000_000):
     yield from pd.read_csv(OULAD / "studentVle.csv", chunksize=chunksize, dtype=dtype)
 
 
-def vle_features(enrol, cutoff=CUTOFF):
-    """Tổng hợp nhật ký VLE đến hết ngày cutoff cho từng dòng của `enrol` (cột KEY)."""
-    n = len(enrol)
+def _enrolled_clicks(enrol, cutoff):
+    """Duyệt nhật ký VLE đến hết ngày cutoff, chỉ giữ sinh viên có trong `enrol`.
+
+    Trả về từng khối (dòng của enrol, loại học liệu, ngày, số lượt nhấp, mã học liệu); loại là chỉ số trong CLICK_KINDS.
+    """
     pres = pd.Series(range(22), index=pd.MultiIndex.from_frame(load_table("courses")[KEY[:2]]))
     pid = pres.reindex(pd.MultiIndex.from_frame(enrol[KEY[:2]])).to_numpy()
     key = pid.astype(np.int64) * 10**8 + enrol["id_student"].to_numpy()
     order = np.argsort(key)
     skey = key[order]
     vle = load_table("vle").drop_duplicates("id_site").set_index("id_site")["activity_type"]
-    kinds = CLICK_TYPES + ["other"]
     site_kind = vle.map({k: i for i, k in enumerate(CLICK_TYPES)}).fillna(len(CLICK_TYPES)).astype(int)
-    first = -30
-    clicks = np.zeros((n, len(kinds)))
-    recent, before = np.zeros(n), np.zeros(n)
-    active = np.zeros((n, cutoff - first + 1), dtype=bool)
-    pairs = []
     for ch in iter_vle():
         ch = ch[ch["date"] <= cutoff]
         if ch.empty:
@@ -64,17 +60,36 @@ def vle_features(enrol, cutoff=CUTOFF):
         codes, uniq = pd.factorize(k)
         lookup = np.array([pres[tuple(u.split("|"))] for u in uniq])
         k = lookup[codes].astype(np.int64) * 10**8 + ch["id_student"].to_numpy()
-        pos = np.searchsorted(skey, k).clip(0, n - 1)
+        pos = np.searchsorted(skey, k).clip(0, len(enrol) - 1)
         ok = skey[pos] == k
-        row = order[pos[ok]]
         ch = ch[ok]
-        c, d = ch["sum_click"].to_numpy(), ch["date"].to_numpy()
         kind = site_kind.reindex(ch["id_site"]).fillna(len(CLICK_TYPES)).to_numpy(int)
+        yield order[pos[ok]], kind, ch["date"].to_numpy(int), ch["sum_click"].to_numpy(), ch["id_site"].to_numpy()
+
+
+def daily_clicks(enrol, cutoff=CUTOFF, days=SEQ_DAYS):
+    """Chuỗi lượt nhấp (sinh viên × loại học liệu × ngày) của `days` ngày cuối, ngày cuối cùng là cutoff."""
+    out = np.zeros((len(enrol), len(CLICK_KINDS), days), np.float32)
+    start = cutoff - days + 1
+    for row, kind, date, c, _ in _enrolled_clicks(enrol, cutoff):
+        m = date >= start
+        np.add.at(out, (row[m], kind[m], date[m] - start), c[m].astype(np.float32))
+    return out
+
+
+def vle_features(enrol, cutoff=CUTOFF):
+    """Tổng hợp nhật ký VLE đến hết ngày cutoff cho từng dòng của `enrol` (cột KEY)."""
+    n, kinds, first = len(enrol), CLICK_KINDS, -30
+    clicks = np.zeros((n, len(kinds)))
+    recent, before = np.zeros(n), np.zeros(n)
+    active = np.zeros((n, cutoff - first + 1), dtype=bool)
+    pairs = []
+    for row, kind, d, c, site in _enrolled_clicks(enrol, cutoff):
         clicks += np.bincount(row * len(kinds) + kind, c, n * len(kinds)).reshape(n, -1)
         recent += np.bincount(row, c * (d > cutoff - 28), n)
         before += np.bincount(row, c * (d < 0), n)
-        active[row, d.astype(int) - first] = True
-        pairs.append(np.unique(row.astype(np.int64) * 10**7 + ch["id_site"].to_numpy()))
+        active[row, d - first] = True
+        pairs.append(np.unique(row.astype(np.int64) * 10**7 + site))
     sites = np.bincount(np.unique(np.concatenate(pairs)) // 10**7, minlength=n)
     out = pd.DataFrame(clicks, columns=[f"clicks_{k}" for k in kinds], index=enrol.index)
     out.insert(0, "total_clicks", clicks.sum(1))

@@ -1,6 +1,6 @@
 """Nghiệm thu: chạy lại mọi thứ từ đầu, so với lần chạy trước, chạy pytest và ghi reports/test_report.md.
 
-    python scripts/acceptance.py            # xóa sản phẩm sinh ra, chạy lại toàn bộ notebook rồi test (khoảng 10 phút)
+    python scripts/acceptance.py            # xóa sản phẩm sinh ra, chạy lại toàn bộ notebook rồi test (khoảng 20 phút)
     python scripts/acceptance.py --tests    # chỉ chạy pytest và ghi lại báo cáo
 """
 import json
@@ -54,10 +54,13 @@ def rerun():
     if stale:
         sys.exit(f"Mô hình demo chưa được tạo lại: {stale}")
     new = snapshot()
-    diff = compare(old, new) if old else None
+    diff = compare(old, {k: v for k, v in new.items() if k in old}) if old else None  # file mới chưa có gì để so
+    added = sorted(new.keys() - old.keys())
     n = len(list((ROOT / "notebooks").glob("0*/*.ipynb")))
     lines = [f"Notebook chạy sạch từ đầu: {n}/{n}", f"Thời gian: {(time.time() - t) / 60:.1f} phút"]
     lines.append("So với lần chạy trước: chưa có lần chạy trước" if diff is None else f"So với lần chạy trước ({len(old)} file kết quả): {len(diff)} khác biệt")
+    if old and added:
+        lines.append(f"File kết quả mới, chưa có lần chạy trước để so: {', '.join(added)}")
     STATE.write_text("\n".join(lines + (diff or [])[:50]), encoding="utf-8")
     print("\n".join(lines + (diff or [])[:50]))
 

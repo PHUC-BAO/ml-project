@@ -92,9 +92,15 @@ def record_classifiers(rec, task, name, runs, sets, params):
             rec.add(task, name, impl, split, classification_metrics(y, m.predict(X), scores_of(m, X)), params, tf, tp)
 
 
-def load_results():
+EXTENSION = ("multitask", "multimodal")  # notebook 07: báo cáo riêng, không trộn vào bảng 13 mô hình
+
+
+def load_results(extension=False):
+    """extension=True: chỉ đọc kết quả của phần mở rộng Multi-task và Multimodal."""
     rows, checks = [], []
     for p in sorted(METRICS.glob("*.json")):
+        if (p.stem in EXTENSION) != extension:
+            continue
         d = json.loads(p.read_text(encoding="utf-8"))
         rows += [{"notebook": p.stem, **r} for r in d["results"]]
         checks += [{"notebook": p.stem, **c} for c in d["checks"]]

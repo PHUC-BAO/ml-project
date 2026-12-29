@@ -68,3 +68,22 @@ Thêm ba thư mục ngoài mục 4: `app/` (demo Streamlit), `models/` (mô hìn
 - **Đề xuất hỗ trợ là quy tắc**, so sinh viên với nhóm Đạt/Xuất sắc cùng môn trong Train. Đây không phải khuyến nghị nhân quả.
 - **Giao diện demo xanh biển nhạt và trắng, gọn trong một màn hình**: kết quả nằm cố định bên trái để thấy ngay thay đổi khi sửa số; đỏ chỉ dùng cho cảnh báo và luôn đi kèm biểu tượng, chữ. Dùng hai cột thay cho thanh bên của Streamlit vì trên điện thoại thanh bên bị thu gọn, làm mất phần kết quả.
 - **"Nếu thay đổi"** chấm lại hồ sơ bằng chính mô hình đã huấn luyện. Mức thay đổi (thêm 8 ngày học và 60 lượt nhấp, mỗi bài 60 điểm, nâng điểm lên phân vị 25% của nhóm đạt) là giả định do người viết chọn để minh họa, không ước lượng từ dữ liệu.
+
+## Giai đoạn 8 – Multi-task và Multimodal (notebook 02_preprocessing/03 và 07_multitask_multimodal)
+
+Phần mở rộng được làm trên nhánh `multitask-multimodal`; nhánh `main` giữ nguyên bản trước.
+
+- **Chỉ thêm, không đổi kết quả cũ.** `load_results()` mặc định bỏ qua hai file kết quả mới, nên bảng 13 mô hình không bị trộn. Demo vẫn dùng các mô hình cũ.
+- **Multi-task gồm nguy cơ và điểm.** Không thêm bài 4 lớp vì `at_risk` suy ra trực tiếp từ `final_result`, học cả hai gần như học một nhãn hai lần.
+- **Nhãn điểm thiếu dùng mặt nạ.** Khoảng 22% sinh viên ở Train không có điểm sau ngày 90. Điền giá trị giả sẽ dạy sai cho đầu điểm; bỏ hẳn các dòng này thì mất hơn nửa số sinh viên nguy cơ.
+- **"Multimodal" là bảng + chuỗi thời gian.** OULAD không có ảnh, âm thanh hay văn bản. Không ghép SMS Spam vào vì tin nhắn không thuộc về các sinh viên này, ghép sẽ thành dữ liệu bịa.
+- **Chuỗi dài 112 ngày (16 tuần, từ ngày −21 đến 90)** để chia hết cho tuần; giữ 99,79% lượt nhấp. Kênh là 8 nhóm học liệu đã dùng ở bảng đặc trưng.
+- **Nhánh bảng của mạng "Bảng + chuỗi" bỏ các cột tổng hợp từ lượt nhấp**, để đo đúng phần đóng góp riêng của mỗi phương thức. Mạng dùng bảng đầy đủ được huấn luyện thêm để đối chiếu.
+- **Cách 2 dùng PyTorch** (bản CPU) thay cho scikit-learn, vì scikit-learn không có mạng nhiều đầu ra với hai hàm mất mát khác loại, mặt nạ nhãn và tích chập. Hai cách dùng chung trọng số khởi tạo và thứ tự lô nên phép đối chiếu kiểm tra trực tiếp phần lan truyền ngược tự viết.
+- **Ngưỡng đối chiếu** lấy theo mức của Logistic (accuracy ≤ 2 điểm %) và Linear (R² ≤ 0,01) vì đề bài không đặt ngưỡng cho mạng nơ-ron.
+- **Chọn siêu tham số**: giữ quy tắc của giai đoạn 5 (`pick`), coi số epoch là một siêu tham số thay cho dừng sớm. Mạng nhiều đầu ra chọn theo trung bình của F1 macro và R².
+- **Lưới dò được sửa hai lần, chỉ dựa vào CV và Validation.** Lúc đầu mạng chưa học xong ở mốc epoch lớn nhất, nên learning rate tăng từ 0,001 lên 0,003 (thử trên một fold của Train: chất lượng ổn định từ khoảng 20 epoch) và lưới λ được dời lên. Ô Test của notebook cũng chạy lại theo mỗi lần sửa nhưng không được dùng để chọn.
+- **Mô hình đa phương thức chính là "Bảng + chuỗi"**, chọn bằng quy tắc 1 sai số chuẩn trên 5-fold: mạng dùng thêm bảng đầy đủ không tốt hơn nên lấy mạng đơn giản hơn.
+- **Khoảng tin cậy trên Test** lấy mẫu lại theo sinh viên, vì một người có thể có nhiều lượt đăng ký.
+- **Demo Streamlit không đổi.** Cảnh báo nguy cơ của mạng mới ngang Random Forest, còn nhánh chuỗi cần nhật ký từng ngày mà người dùng không thể nhập tay.
+- **Gradient check dùng bias ngẫu nhiên.** Với bias bằng 0, các tuần không hoạt động cho giá trị trước ReLU đúng bằng 0, là điểm không có đạo hàm; sai phân trung tâm ở đó lệch dù gradient trùng với autograd của PyTorch.

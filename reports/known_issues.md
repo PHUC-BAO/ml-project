@@ -8,5 +8,8 @@
 - **Multinomial NB trên lượt nhấp OULAD có accuracy thấp hơn baseline** (F1 macro thì cao hơn). Nguyên nhân được kiểm chứng trong notebook: tín hiệu nằm ở số lượng lượt nhấp, không ở cơ cấu.
 - **DBSCAN không tìm ra mức tương tác có ý nghĩa trên OULAD**; hai cụm lớn chỉ phản ánh việc có truy cập đúng ngày 90 hay không.
 - **Chưa kiểm tra theo thời gian**: chưa huấn luyện trên khóa 2013 rồi thử trên khóa 2014.
+- **Phần Multi-task và Multimodal (thư mục 07)**: lưới siêu tham số đã được nới lại vài lần trong lúc phát triển theo kết quả CV và Validation, và ô Test chạy lại cùng notebook. Mốc 30 epoch vẫn là mép lưới với nhiều mạng, nên có thể còn dư địa cải thiện nhỏ. Mỗi mạng chỉ huấn luyện với một seed.
+- **"Multimodal" là bảng + chuỗi thời gian**, không có ảnh, âm thanh hay văn bản, vì OULAD không có các loại dữ liệu này.
+- **Cách 2 của phần này dùng PyTorch**, cùng trọng số khởi tạo và thứ tự lô với Cách 1. Hai cách vì thế trùng nhau tới sai số làm tròn; phép đối chiếu kiểm tra tính đúng của mã tự viết, không phải độ ổn định khi đổi khởi tạo.
 - **Giải thích mô hình** dùng permutation importance, không dùng SHAP.
 - Các class tự xây dựng nằm trong notebook theo yêu cầu, nên phần đối chiếu hai cách chạy bằng ô kiểm thử trong notebook; pytest kiểm tra dữ liệu, tiền xử lý, demo và kết quả của các ô đó.
