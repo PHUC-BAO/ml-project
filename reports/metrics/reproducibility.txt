@@ -1,4 +1,4 @@
-Notebook chạy sạch từ đầu: 24/24
-Thời gian: 30.7 phút
-So với lần chạy trước (14 file kết quả): 0 khác biệt
-File kết quả mới, chưa có lần chạy trước để so: multimodal, multitask
+Notebook chạy sạch từ đầu: 14/14
+Thời gian: 8.6 phút
+So với lần chạy trước (8 file kết quả): 0 khác biệt
+File kết quả mới, chưa có lần chạy trước để so: reliability

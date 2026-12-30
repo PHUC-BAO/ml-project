@@ -10,12 +10,6 @@ SOURCES = {
         "Giấy phép": "CC BY 4.0",
         "Trích dẫn": "Kuzilek J., Hlosta M., Zdrahal Z. (2017). Open University Learning Analytics dataset. Scientific Data 4:170171.",
     },
-    "SMS": {
-        "Tên": "SMS Spam Collection v.1",
-        "Nguồn": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
-        "Giấy phép": "CC BY 4.0",
-        "Trích dẫn": "Almeida T.A., Gómez Hidalgo J.M., Yamakami A. (2011). Contributions to the study of SMS Spam Filtering. ACM DocEng'11.",
-    },
 }
 
 _COMMON = {
@@ -50,20 +44,18 @@ COLUMNS = {
                           "score": "Điểm 0–100, dưới 40 là rớt. NGUỒN của mục tiêu hồi quy score_after"},
     "studentVle": {**_COMMON, "id_site": "Mã học liệu", "date": "Ngày tương tác so với khai giảng",
                    "sum_click": "Số lượt nhấp vào học liệu trong ngày"},
-    "sms": {"label": "BIẾN MỤC TIÊU: ham (hợp lệ) hoặc spam", "text": "Nội dung tin nhắn tiếng Anh"},
 }
 
 
 def raw_shapes():
     """Số dòng, số cột thực đếm từ file (không chép từ tài liệu)."""
-    shapes = {n: data.load_table(n, clean=False).shape for n in COLUMNS if n not in ("studentVle", "sms")}
+    shapes = {n: data.load_table(n, clean=False).shape for n in COLUMNS if n != "studentVle"}
     n_vle, n_col = 0, 0
     with open(data.OULAD / "studentVle.csv", "rb") as f:
         n_col = f.readline().count(b",") + 1
         for block in iter(lambda: f.read(1 << 24), b""):
             n_vle += block.count(b"\n")
     shapes["studentVle"] = (n_vle, n_col)
-    shapes["sms"] = data.load_sms().shape
     return pd.DataFrame(shapes, index=["Số dòng", "Số cột"]).T
 
 
@@ -75,9 +67,9 @@ def dictionary():
 def write_markdown(path):
     """Ghi data/DATA_DICTIONARY.md. Chạy: python -m src.schema"""
     shapes, cols, out = raw_shapes(), dictionary(), ["# Từ điển dữ liệu", ""]
-    for name, s in SOURCES.items():
+    for s in SOURCES.values():
         out += [f"## {s['Tên']}", "", *[f"- {k}: {s[k]}" for k in ("Nguồn", "Giấy phép", "Trích dẫn")], ""]
-        for t in [t for t in COLUMNS if (t == "sms") == (name == "SMS")]:
+        for t in COLUMNS:
             rows, n = shapes.loc[t, ["Số dòng", "Số cột"]]
             out += [f"### {t} ({rows:,} dòng × {n} cột)".replace(",", " "), "", "| Cột | Ý nghĩa |", "|---|---|"]
             out += [f"| `{c}` | {d} |" for c, d in cols.loc[cols["Bảng"] == t, ["Cột", "Ý nghĩa"]].to_numpy()] + [""]

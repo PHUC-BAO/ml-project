@@ -16,5 +16,3 @@ RESULT_ORDER = ["Withdrawn", "Fail", "Pass", "Distinction"]
 RESULT_VI = {"Withdrawn": "Bỏ học", "Fail": "Rớt", "Pass": "Đạt", "Distinction": "Xuất sắc"}
 RISK_VI = {0: "An toàn (Đạt/Xuất sắc)", 1: "Nguy cơ (Rớt/Bỏ học)"}
 CLICK_TYPES = ["oucontent", "forumng", "homepage", "subpage", "resource", "url", "quiz"]
-CLICK_KINDS = CLICK_TYPES + ["other"]  # tám loại học liệu, cũng là tám kênh của chuỗi thời gian
-SEQ_DAYS = 112  # 16 tuần: từ ngày -21 đến hết ngày 90

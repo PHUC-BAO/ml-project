@@ -1,6 +1,4 @@
-"""Phần mở rộng Multi-task và Multimodal: dữ liệu hai nhãn, chuỗi lượt nhấp, công cụ huấn luyện và dò tham số."""
-import json
-
+"""Multi-task: dữ liệu hai nhãn, công cụ huấn luyện và dò tham số, kết quả đã lưu."""
 import joblib
 import numpy as np
 import pandas as pd
@@ -8,10 +6,10 @@ import pytest
 import torch
 
 from src import metrics, nn
-from src.config import CLICK_KINDS, METRICS, PROCESSED, SEQ_DAYS
-from src.preprocess import CLICK_FEATURES, FEATURES, JointData, SequenceScaler, load_features
+from src.config import METRICS, PROCESSED
+from src.preprocess import JointData, load_features
 
-needs_data = pytest.mark.skipif(not (PROCESSED / "joint.joblib").exists(), reason="Chưa chạy notebook 01–02")
+needs_data = pytest.mark.skipif(not (PROCESSED / "binary.joblib").exists(), reason="Chưa chạy notebook 01–02")
 
 
 @pytest.fixture(scope="module")
@@ -23,47 +21,25 @@ def joint():
 
 @needs_data
 @pytest.mark.parametrize("part", ["train", "val", "test"])
-def test_labels_and_modalities_belong_to_the_same_student(joint, part):
-    """Bảng, chuỗi và hai nhãn phải cùng thứ tự dòng, nếu không mô hình sẽ ghép dữ liệu của hai người khác nhau."""
+def test_features_and_both_labels_belong_to_the_same_student(joint, part):
+    """Bảng và hai nhãn phải cùng thứ tự dòng, nếu không mạng sẽ học điểm của người khác."""
     d = load_features().query("split == @part")
-    (X, Q), y, s = joint.split(part)
-    assert len(X) == len(Q) == len(y) == len(s) == len(d)
+    X, y, s = joint.split(part)
+    assert len(X) == len(y) == len(s) == len(d)
     np.testing.assert_array_equal(y, d.at_risk)
     np.testing.assert_array_equal(s, d.score_after)
-    raw = joint.extra[f"q_{part}"]
-    np.testing.assert_array_equal(raw[:, :, -28:].sum((1, 2)), d.clicks_last_28d)
-    assert Q.shape[1:] == (len(CLICK_KINDS), SEQ_DAYS) and np.isfinite(Q).all() and Q.min() >= 0
 
 
 @needs_data
-def test_sequence_scaler_is_fitted_on_train_only(joint):
-    np.testing.assert_array_equal(joint.scaler.max_, SequenceScaler().fit(joint.extra["q_train"]).max_)
-    assert joint.split("train")[0][1].max() <= 1
-
-
-@needs_data
-def test_folds_are_refitted_and_disjoint_by_student(joint):
-    ids = load_features().query("split == 'train'").id_student.to_numpy()
-    folds = list(joint.extra["folds"])
-    assert sorted(np.concatenate([b for _, b in folds])) == list(range(len(ids)))
-    assert all(not set(ids[a]) & set(ids[b]) for a, b in folds)
-    (Xa, Qa), ya, sa, (Xb, Qb), yb, sb = next(joint.folds())
-    a, b = folds[0]
-    assert len(Xa) == len(Qa) == len(ya) == len(sa) == len(a) and len(Xb) == len(Qb) == len(yb) == len(sb) == len(b)
-    np.testing.assert_array_equal(Qb, SequenceScaler().fit(joint.extra["q_train"][a]).transform(joint.extra["q_train"][b]))
-
-
-def test_sequence_scaler_formula_and_empty_channel():
-    q = np.zeros((2, 2, 3), np.uint16)
-    q[0, 0] = [0, 3, 7]
-    z = SequenceScaler().fit(q).transform(q)
-    np.testing.assert_allclose(z[0, 0], np.log1p([0, 3, 7]) / np.log1p(7), rtol=1e-6)
-    assert (z[:, 1] == 0).all()  # kênh không có lượt nhấp nào: không chia cho 0
-
-
-def test_table_branch_can_exclude_every_click_feature():
-    assert set(CLICK_FEATURES) < set(FEATURES)
-    assert not [f for f in FEATURES if "click" in f and f not in CLICK_FEATURES]
+def test_folds_are_disjoint_by_student_and_match_the_classifiers(joint):
+    d = load_features().query("split == 'train'")
+    ids, y, s = d.id_student.to_numpy(), d.at_risk.to_numpy(), d.score_after.to_numpy()
+    assert sorted(np.concatenate([b for _, b in joint.index])) == list(range(len(ids)))
+    for (a, b), (Xa, ya, sa, Xb, yb, sb) in zip(joint.index, joint.folds()):
+        assert not set(ids[a]) & set(ids[b])
+        assert len(Xa) == len(a) and len(Xb) == len(b)
+        for got, want in [(ya, y[a]), (yb, y[b]), (sa, s[a]), (sb, s[b])]:
+            np.testing.assert_array_equal(got, want)
 
 
 # --- Công cụ huấn luyện ---
@@ -128,23 +104,19 @@ def test_tuning_table_and_fold_scores():
 
 # --- Kết quả ---
 
-@pytest.mark.skipif(not (METRICS / "multimodal.json").exists(), reason="Chưa chạy notebook 07")
-def test_extension_is_reported_separately():
+@pytest.mark.skipif(not (METRICS / "multitask.json").exists(), reason="Chưa chạy notebook 07")
+def test_multitask_is_reported_separately():
     base, _ = metrics.load_results()
     ext, checks = metrics.load_results(extension=True)
-    assert not set(base.notebook) & set(metrics.EXTENSION) and set(ext.notebook) == set(metrics.EXTENSION)
-    assert checks.passed.all()
-    for name in ("Multi-task",):
-        assert {"Cách 1", "Cách 2"} <= set(ext[ext.model == name].impl)
-    assert ext[(ext.notebook == "multimodal") & (ext.impl == "Cách 2")].model.nunique() == 1
+    assert not set(base.notebook) & {*metrics.EXTENSION, *metrics.AUDIT} and set(ext.notebook) == set(metrics.EXTENSION)
+    assert checks.passed.all() and {"Cách 1", "Cách 2"} <= set(ext[ext.model == "Multi-task"].impl)
 
 
-@pytest.mark.skipif(not (PROCESSED / "pred_multimodal.joblib").exists(), reason="Chưa chạy notebook 07")
-def test_saved_predictions_reproduce_reported_metrics():
-    d = joblib.load(PROCESSED / "pred_multimodal.joblib")
-    rows = pd.DataFrame(json.loads((METRICS / "multimodal.json").read_text(encoding="utf-8"))["results"])
-    rows = rows[(rows.split == "test") & (rows.impl == "Cách 1")].set_index(["task", "model"])
-    m = ~np.isnan(d["s"])
-    for name, (p, sc) in d["pred"].items():
-        assert metrics.classification_metrics(d["y"], (p >= 0.5).astype(int), p)["ROC_AUC"] == pytest.approx(rows.loc[("binary", name), "ROC_AUC"])
-        assert metrics.regression_metrics(d["s"][m], sc[m])["R2"] == pytest.approx(rows.loc[("regression", name), "R2"])
+@pytest.mark.skipif(not (PROCESSED / "pred_multitask.joblib").exists(), reason="Chưa chạy notebook 07")
+def test_saved_predictions_reproduce_reported_metrics(joint):
+    _, y, s = joint.split("test")
+    out, m = joblib.load(PROCESSED / "pred_multitask.joblib")["Multi-task"], ~np.isnan(s)
+    ext, _ = metrics.load_results(extension=True)
+    rows = ext[(ext.split == "test") & (ext.impl == "Cách 1") & (ext.model == "Multi-task")].set_index("task")
+    assert metrics.classification_metrics(y, (out["risk"] >= 0.5).astype(int), out["risk"])["ROC_AUC"] == pytest.approx(rows.loc["binary", "ROC_AUC"])
+    assert metrics.regression_metrics(s[m], out["score"][m])["R2"] == pytest.approx(rows.loc["regression", "R2"])

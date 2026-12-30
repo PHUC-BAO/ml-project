@@ -14,10 +14,6 @@ SOURCES = {
         "https://archive.ics.uci.edu/static/public/349/open+university+learning+analytics+dataset.zip",
         "f2ed1902616c1fe8d2824d872c0b7d2d72be435bf0124d077044fe4be2c6d3e4",
     ),
-    "sms/sms.zip": (
-        "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
-        "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
-    ),
 }
 
 

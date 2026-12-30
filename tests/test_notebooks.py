@@ -10,9 +10,7 @@ import pytest
 from src.config import METRICS, ROOT
 
 NOTEBOOKS = sorted((ROOT / "notebooks").glob("0*/*.ipynb"))
-MODELS = {"01_linear_regression", "02_ridge", "03_lasso", "01_logistic_regression", "02_svm", "03_gaussian_nb", "04_knn",
-          "05_decision_tree", "06_random_forest", "07_softmax_regression", "08_multinomial_nb", "01_kmeans", "02_dbscan",
-          "01_multitask", "02_multimodal"}
+MODELS = {"01_linear_regression", "02_ridge", "01_logistic_regression", "02_decision_tree", "03_random_forest", "04_softmax_regression", "01_kmeans", "01_multitask"}
 
 
 def test_all_model_notebooks_exist():
@@ -44,7 +42,7 @@ def test_test_set_only_loaded_in_final_section(path):
 
 @pytest.mark.parametrize("path", [p for p in NOTEBOOKS if p.stem in MODELS], ids=lambda p: p.stem)
 def test_own_class_does_not_use_sklearn(path):
-    """Trong thân các class tự xây dựng (Cách 1) không gọi scikit-learn; ở notebook mạng nơ-ron cũng không gọi PyTorch."""
+    """Trong thân các class tự xây dựng (Cách 1) không gọi scikit-learn; ở notebook Multi-task cũng không gọi PyTorch."""
     import ast
     code = "\n".join(c.source for c in nbformat.read(path, 4).cells if c.cell_type == "code")
     tree = ast.parse(code)
@@ -52,12 +50,11 @@ def test_own_class_does_not_use_sklearn(path):
     classes = [n for n in tree.body if isinstance(n, ast.ClassDef)]
     own = [c for c in classes if {"fit", "predict", "labels_"} & ({f.name for f in c.body if isinstance(f, ast.FunctionDef)} | {"labels_"})]
     names = lambda c: {n.id for n in ast.walk(c) if isinstance(n, ast.Name)}
-    if path.stem in ("01_multitask", "02_multimodal"):  # Cách 1 mang đuôi NP, Cách 2 mang đuôi Torch
+    if path.stem == "01_multitask":  # Cách 1 mang đuôi NP, Cách 2 mang đuôi Torch
         own = [c for c in own if c.name.endswith("NP")]
         imported |= {"torch", "nn"}
         assert not {"loss_grad", "forward", "fit"} - {f.name for c in own for f in c.body if isinstance(f, ast.FunctionDef)}
-        helpers = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name in ("sigmoid", "conv1d", "conv1d_back", "conv1d_input_grad")]
-        assert not [f.name for f in helpers if names(f) & imported]
+        assert not [f.name for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "sigmoid" and names(f) & imported]
     assert own
     for c in own:
         assert not names(c) & imported, (c.name, names(c) & imported)
@@ -65,6 +62,6 @@ def test_own_class_does_not_use_sklearn(path):
 
 def test_all_model_checks_passed():
     files = list(METRICS.glob("*.json"))
-    assert len(files) >= 16
+    assert len(files) >= 9
     checks = [c for p in files for c in json.loads(p.read_text(encoding="utf-8"))["checks"]]
-    assert len(checks) >= 64 and all(c["passed"] for c in checks)
+    assert len(checks) >= 42 and all(c["passed"] for c in checks)

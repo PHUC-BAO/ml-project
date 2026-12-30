@@ -4,8 +4,7 @@ import pandas as pd
 import pytest
 
 from src.config import PROCESSED, RESULT_ORDER
-from src.data import load_sms, tokenize
-from src.preprocess import (FEATURES, NUMERIC, CountVectorizerNP, TabularPreprocessor, load_features, load_task,
+from src.preprocess import (FEATURES, NUMERIC, TabularPreprocessor, load_features, load_task,
                             split_groups, target)
 
 needs_data = pytest.mark.skipif(not (PROCESSED / "binary.joblib").exists(), reason="Chưa chạy notebook 01–02")
@@ -158,27 +157,3 @@ def test_target_encoding():
 def test_no_target_in_features():
     assert not {"final_result", "at_risk", "score_after", "date_unregistration", "id_student"} & set(FEATURES)
 
-
-# --- Văn bản ---
-
-def test_vocabulary_from_train_only():
-    v = CountVectorizerNP(tokenize, min_df=1).fit(["free prize now", "see you now"])
-    assert set(v.vocab_) == {"free", "prize", "now", "see", "you"}
-    X = v.transform(["free free unknownword", ""])
-    assert X[0].sum() == 2 and X[1].sum() == 0
-
-
-@needs_data
-def test_sms_split():
-    import joblib
-    d = joblib.load(PROCESSED / "sms.joblib")
-    parts = {p: set(d[f"text_{p}"]) for p in ("train", "val", "test")}
-    n = sum(map(len, parts.values()))
-    assert n < len(load_sms())
-    assert abs(len(parts["train"]) / n - 0.7) < 0.01 and abs(len(parts["val"]) / n - 0.15) < 0.01
-    norm = {p: {" ".join(tokenize(t)) for t in s} for p, s in parts.items()}
-    assert not norm["train"] & norm["val"] and not norm["train"] & norm["test"] and not norm["val"] & norm["test"]
-    rates = [d[f"y_{p}"].mean() for p in parts]
-    assert max(rates) - min(rates) < 0.01
-    vocab = CountVectorizerNP(tokenize).fit(d["text_train"]).vocab_
-    assert list(vocab) == d["names"]

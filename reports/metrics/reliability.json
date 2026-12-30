@@ -11,7 +11,7 @@
   {
    "model": "Rò rỉ",
    "criterion": "Lệch khỏi 0,5 của ROC-AUC khi xáo trộn nhãn",
-   "value": 0.03688647158521463,
+   "value": 0.010897303582609097,
    "threshold": "<= 0.05",
    "passed": true
   },

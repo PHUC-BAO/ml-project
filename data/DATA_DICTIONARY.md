@@ -83,16 +83,3 @@
 | `id_site` | Mã học liệu |
 | `date` | Ngày tương tác so với khai giảng |
 | `sum_click` | Số lượt nhấp vào học liệu trong ngày |
-
-## SMS Spam Collection v.1
-
-- Nguồn: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
-- Giấy phép: CC BY 4.0
-- Trích dẫn: Almeida T.A., Gómez Hidalgo J.M., Yamakami A. (2011). Contributions to the study of SMS Spam Filtering. ACM DocEng'11.
-
-### sms (5 574 dòng × 2 cột)
-
-| Cột | Ý nghĩa |
-|---|---|
-| `label` | BIẾN MỤC TIÊU: ham (hợp lệ) hoặc spam |
-| `text` | Nội dung tin nhắn tiếng Anh |

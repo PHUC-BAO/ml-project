@@ -7,41 +7,50 @@ Tại **ngày 90** của một khóa học từ xa (khoảng 1/3 thời lượng
 3. Sinh viên thuộc nhóm tương tác nào? (phân cụm)
 4. Nên hỗ trợ gì? (demo Streamlit)
 
-Mỗi mô hình được làm hai cách: **Cách 1** tự xây dựng bằng NumPy, **Cách 2** dùng scikit-learn, rồi đối chiếu với nhau.
+Mỗi mô hình được làm hai cách: **Cách 1** tự xây dựng bằng NumPy, **Cách 2** dùng thư viện (scikit-learn, riêng Multi-task dùng PyTorch), rồi đối chiếu với nhau.
+
+Bài đánh giá toàn dự án theo từng mục (tiền xử lý, mô hình, thực nghiệm, demo, phân tích): [reports/danh_gia.md](reports/danh_gia.md).
 
 ## Kết quả chính
 
 Mô hình được chọn theo Validation; số dưới đây đo trên Test. Bảng đầy đủ: [reports/summary.md](reports/summary.md).
 
-| Bài toán | Mô hình tốt nhất | Kết quả trên Test | Baseline |
+| Bài toán | Mô hình được chọn | Kết quả trên Test | Baseline |
 |---|---|---|---|
-| Điểm các bài còn lại (0–100) | Linear Regression (Cách 2) | RMSE 13,17; MAE 10,08; R² 0,42 | RMSE 17,31; R² 0,00 |
+| Điểm các bài còn lại (0–100) | Multi-task | RMSE 12,23; R² 0,50 | RMSE 17,31; R² 0,00 |
+| Điểm, mô hình đơn giản (đang dùng trong demo) | Linear Regression (Cách 2) | RMSE 13,17; MAE 10,08; R² 0,42 | như trên |
 | Nguy cơ rớt/bỏ học | Random Forest (Cách 1) | F1 macro 0,769; accuracy 0,790; ROC-AUC 0,848 | F1 macro 0,377; accuracy 0,604 |
 | 4 mức kết quả | Random Forest (Cách 1) | F1 macro 0,489; accuracy 0,544; ROC-AUC 0,794 | F1 macro 0,163; accuracy 0,485 |
-| Tin nhắn spam | Multinomial NB (hai cách như nhau) | F1 macro 0,968; accuracy 0,987; ROC-AUC 0,993 | F1 macro 0,469; accuracy 0,884 |
 | Nhóm tương tác | K-Means++ (K = 3) | Silhouette 0,298; inertia 3171 | Silhouette -0,007; inertia 7738 |
 
-- **Hai cách khớp nhau ở cả 14 thuật toán**: 53/53 phép đối chiếu và kiểm tra thuật toán đạt.
-- **Các mô hình nhị phân đứng đầu khá sát nhau.** Accuracy trên Test từ 0,774 (Logistic Regression) đến 0,790 (Random Forest). Logistic Regression kém 1,6 điểm % nhưng đơn giản và dễ giải thích.
+- **Hai cách khớp nhau ở mọi thuật toán**; mọi phép đối chiếu đều đạt ([báo cáo kiểm thử](reports/test_report.md)).
+- **Random Forest và Logistic Regression gần ngang nhau.** Qua năm cách chia dữ liệu, F1 trung bình đều là 0,78. Logistic Regression đơn giản và dễ giải thích hơn.
 - **Tín hiệu mạnh nhất** là tỉ lệ nộp bài, điểm các bài đầu và hoạt động trong 28 ngày gần đây. Bỏ các biến nhân khẩu học gần như không làm giảm chất lượng.
 - **Ba nhóm tương tác** có tỉ lệ rớt/bỏ học lần lượt 77% (thấp), 38% (trung bình), 20% (cao), dù mô hình không nhìn thấy nhãn. Đây là các mức trên một dải liên tục, không phải nhóm tách biệt tự nhiên.
 
-## Multi-task và Multimodal
+## Multi-task
 
-Phần mở rộng ở `notebooks/07_multitask_multimodal`, mỗi mạng làm hai cách: tự viết bằng NumPy và dùng PyTorch. Bảng đầy đủ: [reports/extension.md](reports/extension.md).
+Một mạng nơ-ron nhỏ có hai đầu ra, trả lời cùng lúc hai câu hỏi: nguy cơ và điểm. Bảng đầy đủ: [reports/multitask.md](reports/multitask.md).
 
-| Mô hình | Ý tưởng | Nguy cơ (Test) | Điểm (Test) |
-|---|---|---|---|
-| Mô hình trước | mỗi bài toán một mô hình | Random Forest: F1 macro 0,769; ROC-AUC 0,848 | Linear Regression: RMSE 13,17; R² 0,42 |
-| **Multi-task** | một mạng, hai đầu ra: nguy cơ và điểm | F1 macro 0,764; ROC-AUC 0,850 | RMSE 12,23; R² 0,50 |
-| **Multimodal** | ghép bảng hồ sơ, điểm với chuỗi lượt nhấp 112 ngày | F1 macro 0,763; ROC-AUC 0,849 | RMSE 12,26; R² 0,50 |
+| Mô hình | Nguy cơ (Test) | Điểm (Test) |
+|---|---|---|
+| Mỗi bài toán một mô hình | Random Forest: F1 macro 0,769; ROC-AUC 0,848 | Linear Regression: RMSE 13,17; R² 0,42 |
+| **Multi-task** | F1 macro 0,764; ROC-AUC 0,850 | RMSE 12,23; R² 0,50 |
 
-- **Multi-task ngang hai mạng riêng** nhưng chỉ cần một mạng nhỏ.
-- **Ghép hai phương thức hơn từng phương thức riêng lẻ** ở cả ba chỉ số. Nếu bảng đã có sẵn các tổng lượt nhấp thì chuỗi không giúp thêm.
+- **Ngang hai mạng riêng** nhưng chỉ cần một mạng.
 - **So với mô hình trước**: nguy cơ chưa phân biệt được với Random Forest; điểm giảm RMSE khoảng 0,9, chủ yếu nhờ mạng nơ-ron học được quan hệ phi tuyến.
-- "Multimodal" ở đây là **bảng + chuỗi thời gian**. OULAD không có ảnh, âm thanh hay văn bản của sinh viên.
 
-![Chênh lệch trên Test và khoảng tin cậy 95%](reports/figures/extension_ci.png)
+![Chênh lệch trên Test và khoảng tin cậy 95%](reports/figures/multitask_ci.png)
+
+## Độ tin cậy
+
+Đo ở `notebooks/06_comparison/03_reliability.ipynb`:
+
+- **Không thấy rò rỉ dữ liệu**: không sinh viên nào nằm ở hai tập, học trên nhãn xáo trộn thì mô hình về mức đoán mò.
+- **Xác suất trong demo khớp thực tế**: lệch trung bình khoảng 1 điểm %.
+- **Sang năm học mới**: F1 giảm khoảng 0,02, RMSE tăng khoảng 0,9 điểm.
+- **Sang môn chưa từng học**: cảnh báo nguy cơ vẫn dùng được, dự đoán điểm thì không tin cậy.
+- **Bỏ sót 37% số lượt rớt/bỏ học** ở ngưỡng mặc định; đến ngày 90 nhóm này trông gần giống nhóm đạt.
 
 ## Cài đặt
 
@@ -53,7 +62,7 @@ python -m venv .venv
 .\.venv\Scripts\python scripts\download_data.py
 ```
 
-Bộ thư viện có PyTorch bản CPU (tải khoảng 127 MB trên Windows), chỉ dùng cho notebook 07. `download_data.py` tải khoảng 47 MB từ UCI và giải nén thành khoảng 465 MB trong `data/raw`. Trên Linux/macOS thay `.\.venv\Scripts\python` bằng `.venv/bin/python`.
+Bộ thư viện có PyTorch bản CPU (tải khoảng 127 MB trên Windows), chỉ dùng cho Multi-task. `download_data.py` tải khoảng 47 MB từ UCI và giải nén thành khoảng 465 MB trong `data/raw`. Trên Linux/macOS thay `.\.venv\Scripts\python` bằng `.venv/bin/python`.
 
 ## Chạy
 
@@ -82,22 +91,21 @@ Cột trái luôn hiện xác suất nguy cơ, kết luận và điểm dự đo
 
 | Thư mục | Nội dung |
 |---|---|
-| `01_eda` | Chất lượng dữ liệu, chia tập, phân tích trên Train, bảng Phát hiện → Quyết định (OULAD và SMS) |
-| `02_preprocessing` | Tiền xử lý chỉ học từ Train, 5-fold, Bag of Words; chuỗi lượt nhấp theo ngày cho phần 07 |
-| `03_regression` | Linear, Ridge, LASSO |
-| `04_classification` | Logistic, SVM, Gaussian NB, kNN, Decision Tree, Random Forest, Softmax, Multinomial NB |
-| `05_clustering` | K-Means và K-Means++, DBSCAN |
-| `06_comparison` | PCA tự xây dựng, bảng so sánh tổng hợp, giải thích mô hình và đóng gói demo |
-| `07_multitask_multimodal` | Multi-task, Multimodal, so sánh với các mô hình trước |
+| `01_eda` | Chất lượng dữ liệu, chia tập, phân tích trên Train, bảng Phát hiện → Quyết định |
+| `02_preprocessing` | Tiền xử lý chỉ học từ Train, chuẩn bị 5-fold |
+| `03_regression` | Linear, Ridge |
+| `04_classification` | Logistic, Decision Tree, Random Forest, Softmax |
+| `05_clustering` | K-Means và K-Means++ |
+| `06_comparison` | Bảng so sánh tổng hợp, giải thích mô hình và đóng gói demo, độ tin cậy |
+| `07_multitask` | Multi-task, so sánh với các mô hình trước |
 
 ## Dữ liệu
 
 | Bộ | Dùng cho | Giấy phép |
 |---|---|---|
 | [OULAD](https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset): 7 bảng, 32 593 lượt đăng ký, 10,7 triệu dòng nhật ký | Hồi quy, phân loại, phân cụm | CC BY 4.0 |
-| [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection): 5 574 tin nhắn | Multinomial NB | CC BY 4.0 |
 
-Ý nghĩa từng cột: [data/DATA_DICTIONARY.md](data/DATA_DICTIONARY.md). Vì sao không dùng Ames, Adult, Dry Bean: [DECISIONS.md](DECISIONS.md).
+Ý nghĩa từng cột: [data/DATA_DICTIONARY.md](data/DATA_DICTIONARY.md). Vì sao chọn bộ này và vì sao bỏ bớt mô hình: [DECISIONS.md](DECISIONS.md).
 
 **Biến mục tiêu.** `score_after`: điểm trung bình có trọng số của các bài đến hạn sau ngày 90. `at_risk`: 1 nếu Fail hoặc Withdrawn. `final_result`: Withdrawn, Fail, Pass, Distinction.
 
@@ -105,7 +113,7 @@ Cột trái luôn hiện xác suất nguy cơ, kết luận và điểm dự đo
 
 - Đặc trưng chỉ dùng sự kiện đến hết ngày 90; `date_unregistration` bị loại vì làm lộ kết quả.
 - Chia 70/15/15 **theo sinh viên**: 3 538 người học nhiều môn không bao giờ nằm ở hai tập.
-- Median, mode, ngưỡng outlier, danh mục, min, max, từ điển chỉ học từ Train; trong 5-fold thì học lại ở từng fold.
+- Median, mode, ngưỡng outlier, danh mục, min, max chỉ học từ Train; trong 5-fold thì học lại ở từng fold.
 - Tập Test chỉ được nạp ở phần cuối mỗi notebook; `tests/test_notebooks.py` kiểm tra điều này.
 
 ## Hạn chế cần nhớ khi dùng
@@ -123,10 +131,10 @@ Chi tiết những gì chưa đạt hoặc chưa làm: [reports/test_report.md](
 ml-project/
 ├── README.md, DECISIONS.md, requirements.txt
 ├── data/        raw/ (không sửa, không đưa vào Git), processed/, DATA_DICTIONARY.md
-├── notebooks/   01_eda … 07_multitask_multimodal (giữ nguyên output)
+├── notebooks/   01_eda … 07_multitask (giữ nguyên output)
 ├── src/         đọc dữ liệu, tiền xử lý, chỉ số, chọn siêu tham số, công cụ mạng nơ-ron, biểu đồ, logic và phần nhìn của demo
 ├── tests/       dữ liệu thô, tiền xử lý, notebook, mạng nơ-ron, demo
-├── reports/     figures/, metrics/, summary.md, extension.md, test_report.md
+├── reports/     figures/, metrics/, danh_gia.md, summary.md, multitask.md, test_report.md
 ├── app/         demo Streamlit và cấu hình giao diện (.streamlit/)
 ├── models/      mô hình cho demo
 └── scripts/     tải dữ liệu, chạy notebook, nghiệm thu

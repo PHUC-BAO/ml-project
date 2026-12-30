@@ -92,12 +92,12 @@ def record_classifiers(rec, task, name, runs, sets, params):
             rec.add(task, name, impl, split, classification_metrics(y, m.predict(X), scores_of(m, X)), params, tf, tp)
 
 
-EXTENSION = ("multitask", "multimodal")  # notebook 07: báo cáo riêng, không trộn vào bảng các mô hình trước
-AUDIT = ("reliability",)  # notebook 06/04: chỉ có phép kiểm tra, không có kết quả mô hình
+EXTENSION = ("multitask",)  # notebook 07: báo cáo riêng, không trộn vào bảng các mô hình trước
+AUDIT = ("reliability",)  # notebook 06/03: chỉ có phép kiểm tra, không có kết quả mô hình
 
 
 def load_results(extension=False):
-    """extension=True: chỉ đọc kết quả của phần mở rộng Multi-task và Multimodal."""
+    """extension=True: chỉ đọc kết quả của Multi-task."""
     rows, checks = [], []
     for p in sorted(METRICS.glob("*.json")):
         if p.stem in AUDIT or (p.stem in EXTENSION) != extension:

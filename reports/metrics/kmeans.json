@@ -8,8 +8,8 @@
    "params": {
     "K": 3
    },
-   "fit_time": 1.4150884999990012,
-   "predict_time": 0.0023579000007885043,
+   "fit_time": 1.0675665999992816,
+   "predict_time": 0.0018223000001853507,
    "Inertia": 3171.221927787513,
    "n_iter": 26.0,
    "n_clusters": 3.0,
@@ -26,9 +26,9 @@
    "params": {
     "K": 3
    },
-   "fit_time": 0.36838580000403454,
-   "predict_time": 0.0016271000004053349,
-   "Inertia": 3171.221927787505,
+   "fit_time": 0.25904280000122526,
+   "predict_time": 0.0011555999999472988,
+   "Inertia": 3171.2219277875056,
    "n_iter": 26.0,
    "n_clusters": 3.0,
    "noise_ratio": 0.0,
@@ -44,8 +44,8 @@
    "params": {
     "K": 3
    },
-   "fit_time": 1.6264559000010195,
-   "predict_time": 0.0025601999996069935,
+   "fit_time": 1.1265410000000884,
+   "predict_time": 0.0018657000000530388,
    "Inertia": 3171.221927787513,
    "n_iter": 24.0,
    "n_clusters": 3.0,
@@ -62,8 +62,8 @@
    "params": {
     "K": 3
    },
-   "fit_time": 0.4474534000009953,
-   "predict_time": 0.001845099999627564,
+   "fit_time": 0.22347169999966354,
+   "predict_time": 0.0009743000000526081,
    "Inertia": 3171.2219277875056,
    "n_iter": 31.0,
    "n_clusters": 3.0,
@@ -92,7 +92,7 @@
   {
    "model": "K-Means",
    "criterion": "Chênh inertia tốt nhất (%)",
-   "value": 2.437768513559516e-13,
+   "value": 2.2943703657030734e-13,
    "threshold": "<= 2",
    "passed": true
   },

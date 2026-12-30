@@ -1,6 +1,6 @@
 """Nghiệm thu: chạy lại mọi thứ từ đầu, so với lần chạy trước, chạy pytest và ghi reports/test_report.md.
 
-    python scripts/acceptance.py            # xóa sản phẩm sinh ra, chạy lại toàn bộ notebook rồi test (khoảng 20 phút)
+    python scripts/acceptance.py            # xóa sản phẩm sinh ra, chạy lại toàn bộ notebook rồi test (khoảng 12 phút)
     python scripts/acceptance.py --tests    # chỉ chạy pytest và ghi lại báo cáo
 """
 import json

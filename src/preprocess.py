@@ -19,9 +19,6 @@ ORDINAL = {
     "imd_band": [f"{i}-{i + 10}%" for i in range(0, 100, 10)],
 }
 FEATURES = NUMERIC + NOMINAL + list(ORDINAL)
-# Đặc trưng bảng được tổng hợp từ nhật ký nhấp chuột; phần còn lại là hồ sơ, khóa học và bài đánh giá
-CLICK_FEATURES = ["total_clicks", *[f"clicks_{k}" for k in CLICK_TYPES], "clicks_other", "active_days", "clicks_per_active_day",
-                  "n_sites", "clicks_last_28d", "clicks_before_start", "days_since_last_active"]
 CLUSTER_FEATURES = ["total_clicks", "active_days", "clicks_per_active_day", "n_sites",
                     "clicks_last_28d", "clicks_before_start", "days_since_last_active"]
 
@@ -122,21 +119,6 @@ class TabularPreprocessor:
         return self.fit(df).transform(df)
 
 
-class SequenceScaler:
-    """Chuỗi lượt nhấp (dòng × kênh × ngày): log1p rồi chia cho giá trị lớn nhất của từng kênh trên Train.
-
-    Giá trị nhỏ nhất luôn là 0 nên đây chính là Min-Max; số 0 vẫn giữ nghĩa "không hoạt động".
-    """
-
-    def fit(self, q):
-        top = np.log1p(q.max(axis=(0, 2), keepdims=True).astype(np.float32))
-        self.max_ = np.where(top > 0, top, 1).astype(np.float32)
-        return self
-
-    def transform(self, q):
-        return np.log1p(q.astype(np.float32)) / self.max_
-
-
 # --- Nạp dữ liệu đã xử lý ------------------------------------------------------------------------
 
 def target(df, task):
@@ -162,54 +144,23 @@ def load_task(task, with_test=False):
 
 
 class JointData:
-    """Dữ liệu cho mạng nhiều đầu ra: bảng X, chuỗi lượt nhấp Q, nhãn nguy cơ y và điểm s (NaN = không có nhãn điểm).
+    """Dữ liệu cho mạng Multi-task: bảng X, nhãn nguy cơ y và điểm s (NaN = sinh viên không có nhãn điểm).
 
-    X lấy từ binary.joblib nên trùng từng dòng, từng fold với các mô hình phân loại nhị phân. Chuỗi được chuẩn hóa
-    bằng SequenceScaler học trên Train; ở mỗi fold thì học lại trên phần huấn luyện của fold đó.
+    X, y và 5-fold lấy từ binary.joblib nên trùng từng dòng với các mô hình phân loại nhị phân; s lấy từ bảng đặc trưng.
     """
 
-    def __init__(self, with_seq=True):
-        self.table, self.with_seq = joblib.load(PROCESSED / "binary.joblib"), with_seq
-        self.extra = joblib.load(PROCESSED / "joint.joblib")
+    def __init__(self):
+        self.table, df = joblib.load(PROCESSED / "binary.joblib"), load_features()
         self.names = self.table["names"]
-        self.scaler = SequenceScaler().fit(self.extra["q_train"]) if with_seq else None
-
-    def _pack(self, X, y, s, q, scaler):
-        return ((X, scaler.transform(q)) if self.with_seq else X), y, s
+        self.s = {p: df.loc[df.split == p, "score_after"].to_numpy(float) for p in ("train", "val", "test")}
+        tr = df[df.split == "train"]
+        self.index = cv_splits(tr.final_result.to_numpy(), tr.id_student.to_numpy())  # cùng cách chia với binary.joblib
 
     def split(self, part):
-        """((X, Q), y, s) của "train", "val" hoặc "test"; không dùng chuỗi thì phần đầu chỉ là X."""
-        return self._pack(self.table[f"X_{part}"], self.table[f"y_{part}"], self.extra[f"s_{part}"], self.extra[f"q_{part}"], self.scaler)
+        """(X, y, s) của "train", "val" hoặc "test"."""
+        return self.table[f"X_{part}"], self.table[f"y_{part}"], self.s[part]
 
     def folds(self):
-        """Sinh lần lượt từng fold để không giữ năm bản sao của chuỗi trong bộ nhớ."""
-        s, q = self.extra["s_train"], self.extra["q_train"]
-        for (a, b), (Xa, ya, Xb, yb) in zip(self.extra["folds"], self.table["folds"]):
-            sc = SequenceScaler().fit(q[a]) if self.with_seq else None
-            yield (*self._pack(Xa, ya, s[a], q[a], sc), *self._pack(Xb, yb, s[b], q[b], sc))
-
-
-# --- Bag of Words --------------------------------------------------------------------------------
-
-class CountVectorizerNP:
-    """Từ điển lập từ Train (từ xuất hiện trong >= min_df tin), ma trận đếm; từ lạ bị bỏ qua."""
-
-    def __init__(self, tokenizer, min_df=2):
-        self.tokenizer, self.min_df = tokenizer, min_df
-
-    def fit(self, texts):
-        df = {}
-        for t in texts:
-            for w in set(self.tokenizer(t)):
-                df[w] = df.get(w, 0) + 1
-        self.vocab_ = {w: i for i, w in enumerate(sorted(w for w, c in df.items() if c >= self.min_df))}
-        return self
-
-    def transform(self, texts):
-        X = np.zeros((len(texts), len(self.vocab_)), dtype=np.int32)
-        for i, t in enumerate(texts):
-            for w in self.tokenizer(t):
-                j = self.vocab_.get(w)
-                if j is not None:
-                    X[i, j] += 1
-        return X
+        s = self.s["train"]
+        for (a, b), (Xa, ya, Xb, yb) in zip(self.index, self.table["folds"]):
+            yield Xa, ya, s[a], Xb, yb, s[b]

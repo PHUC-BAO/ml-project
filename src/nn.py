@@ -1,4 +1,4 @@
-"""Công cụ dùng chung cho hai notebook mạng nơ-ron: khởi tạo, Adam, thứ tự lô, đánh giá và dò siêu tham số.
+"""Công cụ cho notebook Multi-task: khởi tạo, Adam, thứ tự lô, đánh giá và dò siêu tham số.
 
 Phần lõi (lan truyền xuôi, hàm mất mát, lan truyền ngược) nằm trong notebook.
 """
@@ -13,11 +13,10 @@ from sklearn.metrics import f1_score, r2_score
 from .config import SEED
 
 
-def glorot(rng, *shape):
-    """Khởi tạo Glorot đều. Dense: (vào, ra). Conv1D: (kênh ra, kênh vào, độ rộng)."""
-    fan = shape[0] + shape[1] if len(shape) == 2 else (shape[0] + shape[1]) * shape[2]
-    lim = np.sqrt(6 / fan)
-    return rng.uniform(-lim, lim, shape)
+def glorot(rng, n_in, n_out):
+    """Khởi tạo Glorot đều cho một lớp Dense."""
+    lim = np.sqrt(6 / (n_in + n_out))
+    return rng.uniform(-lim, lim, (n_in, n_out))
 
 
 class Adam:
