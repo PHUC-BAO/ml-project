@@ -166,11 +166,11 @@ Random Forest khớp Train chặt (F1 0,887 so với 0,795 trên Validation), nh
 
 | Yêu cầu | Trong demo |
 |---|---|
-| Nhập thông tin học tập | Tab "Thông tin sinh viên", báo lỗi khi số liệu mâu thuẫn |
+| Nhập thông tin học tập | Tab "Hồ sơ sinh viên" (30 ô nhập), báo lỗi khi số liệu mâu thuẫn |
 | Dự đoán điểm số | Điểm trung bình các bài còn lại, do Multi-task dự đoán |
 | Cảnh báo nguy cơ rớt môn | Xác suất và ba mức Thấp, Cần theo dõi, Cao; chọn được ngưỡng ở tab "Ngưỡng cảnh báo" |
 | Phân nhóm theo tương tác | Ba nhóm thấp, trung bình, cao |
-| Đề xuất hỗ trợ | Tab "Nên làm gì", thêm tab "Nếu thay đổi" |
+| Đề xuất hỗ trợ | Tab "Khuyến nghị" (lọc theo vai trò, sao chép phiếu tư vấn), thêm tab "Mô phỏng thay đổi" |
 
 Chưa có trong demo: dự đoán 4 mức kết quả và nhập cả danh sách lớp từ file.
 
@@ -240,6 +240,7 @@ Năm trong tám sinh viên lấy ngẫu nhiên từ tập Test:
 
 - Mô hình điểm trong demo đổi từ Linear Regression sang Multi-task: sai số trung bình trên Test giảm từ 10,1 xuống 8,9 điểm.
 - Demo cho chọn ngưỡng cảnh báo và cho thấy cái giá của từng ngưỡng.
+- Giao diện demo được thiết kế lại: kết quả luôn hiện bên trái, thêm Đặt lại, phiếu tư vấn, Thử áp dụng kịch bản và phân bổ trên 100 sinh viên.
 
 **Đề xuất tiếp theo, theo thứ tự nên làm**
 

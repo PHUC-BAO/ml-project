@@ -102,3 +102,12 @@ Danh sách 13 mô hình ban đầu không phải yêu cầu bắt buộc của g
 - **Phép thử "năm mới" được tách lại.** Bản đầu tính cả môn CCC, vốn chỉ mở từ 2014, nên lẫn ảnh hưởng của môn mới. Nay có thêm bảng chỉ gồm các môn đã có ở 2013.
 - **Người dùng chọn được ngưỡng cảnh báo** từ 20% đến 54%, mặc định 48% (F1 cao nhất). Chọn ngưỡng nào tùy số sinh viên mà nhà trường có thể liên hệ, nên demo đưa ra cái được và cái mất thay vì chọn hộ. Mức "Cao" giữ nguyên từ 56%.
 - **Số liệu của từng ngưỡng đo trên Validation**, không dùng Test. Đối chiếu sau đó với Test: tỉ lệ bắt được thấp hơn trung bình khoảng 4 điểm %, hai chỉ số kia lệch không quá khoảng 2 điểm %.
+
+## Giai đoạn 11 – Thiết kế lại giao diện demo
+
+- **Bố cục, màu và nút theo bản mẫu HTML của nhóm**: thanh đầu trang, thẻ dự báo cố định bên trái, năm tab dạng viên thuốc. Bản mẫu ước lượng kết quả bằng công thức JavaScript; ứng dụng chỉ lấy hình thức, mọi con số vẫn do mô hình đã huấn luyện tính.
+- **Hồ sơ gồm 30 ô nhập** (6 + 5 + 8 + 11), không phải 29 như bản mẫu ghi. Hồ sơ mẫu nay chứa đủ 30 ô, nên "↺ Đặt lại" khôi phục được cả phần thông tin chung.
+- **"Thử áp dụng" phải cho đúng xác suất đã mô phỏng.** Vì vậy các giá trị mô phỏng được đưa về số nguyên và giới hạn trong khoảng của ô nhập; mốc điểm cần đạt làm tròn lên. Kết quả của ba hồ sơ mẫu không đổi.
+- **Phân bổ trên 100 sinh viên** suy từ ba số đo trên Validation (tỉ lệ bị cảnh báo, cảnh báo đúng, bắt được), làm tròn sao cho tổng bằng 100 và khớp với số bị cảnh báo đang hiện.
+- **Việc cần cả sinh viên và giảng viên** (nộp bài còn thiếu, phụ đạo, xem lại khối lượng) hiện ở cả hai bộ lọc vai trò.
+- **Phông Segoe UI của hệ thống** thay cho phông tải từ Google Fonts, để demo không cần mạng.

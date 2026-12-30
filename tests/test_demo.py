@@ -6,7 +6,8 @@ import pytest
 
 from src.config import MODELS, PROCESSED, ROOT
 from src import demo_ui as ui
-from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, net_score, predict, scenarios, validate, verdict, what_if, with_threshold
+from src.demo import (ADVISOR, CLICK_COLS, FIELDS, LIMITS, PRESETS, ROLES, STUDENT, TAGS, advise, build_row, compare, from_form, load_bundle, net_score,
+                      note, per_hundred, percent, predict, scenarios, validate, verdict, what_if, with_threshold)
 from src.preprocess import FEATURES, load_features
 
 pytestmark = pytest.mark.skipif(not (MODELS / "demo.joblib").exists(), reason="Chưa chạy notebook 06")
@@ -107,7 +108,8 @@ def test_advice(models):
 WEAK = dict(n_submitted=2.0, early_score_mean=58.0, early_score_min=48.0, days_since_last_active=16.0, active_days=18.0, clicks_last_28d=15.0)
 
 
-@pytest.mark.parametrize("change", [{}, WEAK, INACTIVE, {"clicks_last_28d": 380.0}, {"n_submitted": 1.0}, {"n_submitted": 0.0}])
+@pytest.mark.parametrize("change", [{}, WEAK, INACTIVE, {"clicks_last_28d": 380.0}, {"n_submitted": 1.0}, {"n_submitted": 0.0},
+                                    {"active_days": 114.0, "n_sites": 400.0, "days_since_last_active": 20.0}, {"clicks_last_28d": 7.0, "clicks_url": 3.0}])
 @pytest.mark.parametrize("module", ["AAA", "BBB", "GGG"])
 def test_scenarios_are_valid_students(models, module, change):
     """Mọi hồ sơ giả định, kể cả khi gộp, phải hợp lệ và chỉ đổi các cột đã nêu; hồ sơ gốc giữ nguyên."""
@@ -117,6 +119,7 @@ def test_scenarios_are_valid_students(models, module, change):
         items = scenarios(v, models[0]["reference"][module], at_risk)
         for new in [n for _, _, n in items] + [{k: x for _, _, n in items for k, x in n.items()}]:
             assert set(new) <= set(v) and validate(v | new) == []
+            assert all(x == int(x) and LIMITS[k][0] <= x <= LIMITS[k][1] for k, x in new.items())  # đưa thẳng vào ô nhập được
     assert v == before
 
 
@@ -136,7 +139,50 @@ def test_what_if_for_safe_and_flagged_without_weakness(models):
     safe = predict(*models, build_row(v))
     assert [i["name"] for i in what_if(*models, v, safe)] == ["Hiện tại", "Bỏ lỡ 1 bài", "Nghỉ học 28 ngày", "Cả hai cùng lúc"]
     only = what_if(*models, v, safe | {"at_risk": True})  # bị cảnh báo dù mọi chỉ số đều ổn: không có gì để mô phỏng
-    assert len(only) == 1 and "trao đổi trực tiếp" in ui.simulation(only, True, 0.48, 0.56)
+    assert len(only) == 1 and only[0]["new"] == {}
+
+
+def test_idle_scenario_removes_recent_clicks(models):
+    """Nghỉ 28 ngày: tổng lượt nhấp giảm đúng bằng số lượt của 28 ngày cuối, không loại học liệu nào tăng."""
+    v = student(clicks_forumng=333.0, clicks_url=1.0)
+    new = next(n for name, _, n in scenarios(v, models[0]["reference"]["BBB"], False) if name == "Nghỉ học 28 ngày")
+    assert sum(v[c] for c in CLICK_COLS) - sum(new[c] for c in CLICK_COLS) == v["clicks_last_28d"]
+    assert all(0 <= new[c] <= v[c] for c in CLICK_COLS)
+
+
+def test_presets_fill_the_whole_form(models):
+    assert all(list(p) == FIELDS for p in PRESETS.values()) and set(LIMITS) <= set(FIELDS)
+    for p in PRESETS.values():
+        v = from_form(p)
+        assert validate(v) == [] and set(FEATURES) <= set(build_row(v).columns)
+        assert v["date_registration"] == -50 and v["imd_band"] is None and v["disability"] == "N"
+
+
+def test_per_hundred_matches_options(models):
+    """Bốn phần cộng lại đúng 100, khớp số bị cảnh báo đang hiện và lệch giá trị thật chưa tới 1 sinh viên."""
+    for o in models[0]["options"]:
+        hit, false, miss, safe = per_hundred(o)
+        assert hit + false + miss + safe == 100 and hit + false == round(100 * o["flagged"])
+        at_risk = 100 * o["flagged"] * o["precision"] / o["recall"]
+        exact = (100 * o["flagged"] * o["precision"], 100 * o["flagged"] * (1 - o["precision"]), at_risk * (1 - o["recall"]))
+        assert all(abs(a - b) < 1 for a, b in zip((hit, false, miss), exact))
+
+
+def test_every_advice_has_role_and_goes_into_note(models):
+    seen = set()
+    for change in ({}, WEAK, INACTIVE, dict(early_score_mean=30.0, early_score_min=20.0), dict(studied_credits=120.0), dict(mean_delay=5.0), dict(clicks_forumng=5.0)):
+        for at_risk in (True, False):
+            v = student(**change)
+            row = build_row(v)
+            out = predict(*models, row)
+            items = advise(row, out | {"at_risk": at_risk}, models[0]["reference"]["BBB"])
+            content = note(v, out, items, 0.36, {items[0][1]})
+            assert percent(out["risk"]) in content and "36%" in content and content.count("đã đưa vào kế hoạch") == 1
+            for level, title, text in items:
+                assert set(ROLES[title][1]) <= {ADVISOR, STUDENT} and ROLES[title][1]
+                assert f"[{TAGS[level]}] {title}: {text}" in content
+                seen.add(title)
+    assert seen == set(ROLES)
 
 
 def test_compare_and_verdict(models):
@@ -153,10 +199,13 @@ def test_compare_and_verdict(models):
 @pytest.mark.parametrize("p,text", [(0.0, "<1%"), (0.1, "10%"), (0.855, "86%"), (0.997, ">99%"), (1.0, ">99%")])
 def test_gauge(p, text):
     html = ui.gauge(p, 0.48, 0.56)
-    assert ui.escape(text) in html and f"rotate%28{180 * p:.1f}%20160%20158%29" in html and "<svg" not in html
+    assert ui.escape(text) in html and f"rotate%28{180 * p:.1f}%20150%20148%29" in html and "<svg" not in html
 
 
 APP = str(ROOT / "app" / "streamlit_app.py")
+
+
+TABS = ["📊 Đối chiếu", "🎯 Khuyến nghị", "🧪 Mô phỏng thay đổi", "📝 Hồ sơ sinh viên", "⚙️ Ngưỡng cảnh báo"]
 
 
 def run_app():
@@ -175,41 +224,104 @@ def shown_risk(at):
     return float(found[0])
 
 
-def test_app_runs_and_presets_change_result():
+def selected(at, group):
+    """Các nút đang được tô đậm trong một nhóm (theo tiền tố của khóa)."""
+    return [b.key.removeprefix(group) for b in at.button if b.key.startswith(group) and b.proto.type == "primary"]
+
+
+def form(at):
+    return {k: at.session_state[k] for k in FIELDS}
+
+
+def test_app_shows_model_numbers_for_every_preset(models):
     at = run_app()
     assert not at.exception and not at.error
-    assert [t.label for t in at.tabs] == ["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên", "Ngưỡng cảnh báo"]
-    for part in ("Điểm dự đoán", "Khác sinh viên đạt môn ở đâu?", "Nhóm tương tác", "Nên làm gì?", "Nếu cải thiện thì sao?", "Cảnh báo từ mức nào?", "Mô hình điểm: Multi-task", "không thay cho đánh giá của giảng viên"):
+    assert [t.label for t in at.tabs] == TABS and selected(at, "preset_") == ["Đang chững lại"]
+    for part in ("Môn BBB", "Kỳ Tháng 10", "Điểm dự đoán", "Khác sinh viên đạt môn ở đâu?", "Nhóm tương tác", "Nên làm gì tiếp theo?", "Nếu cải thiện thì sao?", "(30 chỉ số OULAD)",
+                 "Cảnh báo từ mức nào?", "Mô hình điểm:</strong> Multi-task", "3.819 lượt đăng ký", "không thay cho đánh giá của giảng viên"):
         assert part in html(at), part
-    risks = {}
-    for name in ("Học đều", "Gần như ngưng học"):
-        at.session_state["preset"] = name
-        for k, v in PRESETS[name].items():
-            at.session_state[k] = v
-        at.run()
-        assert not at.exception
-        risks[name] = shown_risk(at)
-    assert risks["Học đều"] < 30 < 80 < risks["Gần như ngưng học"]
+    for name, p in PRESETS.items():
+        at.button(key=f"preset_{name}").click().run()
+        out = predict(*models, build_row(from_form(p)))
+        assert not at.exception and form(at) == p and selected(at, "preset_") == [name]
+        for part in (f"Xác suất rớt hoặc bỏ học {ui.escape(percent(out['risk']))}", f">{out['score']:.0f}<span", ui.LEVELS[out["level"]][0], out["group"].removeprefix("Tương tác ").capitalize()):
+            assert part in html(at), (name, part)
+    assert len(FIELDS) == 30 == len({w.key for w in [*at.number_input, *at.selectbox, *at.checkbox] if w.key in FIELDS})
 
 
-def test_app_edit_updates_result_and_clears_preset():
+def test_app_edit_then_reset():
+    """Sửa số: kết quả đổi, hiện nhãn đã tùy chỉnh. Đặt lại: mọi ô, kể cả thông tin chung, về đúng hồ sơ mẫu gốc."""
     at = run_app()
     before = shown_risk(at)
-    assert at.session_state["preset"] == "Đang chững lại"
+    assert "Đã tùy chỉnh" not in html(at)
     at.number_input(key="n_submitted").set_value(3).run()
-    assert not at.exception and shown_risk(at) < before and at.session_state["preset"] is None
+    assert not at.exception and shown_risk(at) < before and "Đã tùy chỉnh" in html(at) and selected(at, "preset_") == []
+    for key in ("reset", "restore"):
+        at.selectbox(key="code_module").set_value("FFF").run()
+        at.number_input(key="n_due").set_value(5).run()
+        assert "Môn FFF" in html(at)
+        at.button(key=key).click().run()
+        assert form(at) == PRESETS["Đang chững lại"] and shown_risk(at) == before and "Đã tùy chỉnh" not in html(at)
+
+
+def test_app_apply_scenario(models):
+    """Thử áp dụng từng kịch bản: đồng hồ phải hiện đúng xác suất đã mô phỏng."""
+    v = from_form(PRESETS["Đang chững lại"])
+    items = what_if(*models, v, predict(*models, build_row(v)))
+    at = run_app()
+    assert [b.key for b in at.button if b.key.startswith("apply_")] == [f"apply_{i}" for i in range(1, len(items))]
+    for i, q in enumerate(items[1:], 1):
+        at.button(key=f"apply_{i}").click().run()
+        assert not at.exception and shown_risk(at) == round(100 * q["risk"]) and "Đã tùy chỉnh" in html(at)
+        at.button(key="reset").click().run()
+    assert all(part in html(at) for part in ("−15%", "−13%", "−54%"))
+
+
+def test_app_role_filter_and_plan():
+    at = run_app()
+    todo = lambda: [c.label for c in at.checkbox if c.key.startswith("todo_")]
+    everything = todo()
+    assert everything == ["Hoàn thành các bài còn thiếu", "Liên hệ trực tiếp với sinh viên", "Ôn lại phần đã học", "Quản lý thời hạn"]
+    at.checkbox(key="todo_Quản lý thời hạn").check().run()
+    for name, role in (("👩‍🏫 Cố vấn / Giảng viên", ADVISOR), ("🧑‍🎓 Sinh viên", STUDENT)):
+        at.button(key=f"who_{name}").click().run()
+        assert not at.exception and todo() == [t for t in everything if role in ROLES[t][1]] and selected(at, "who_") == [name]
+    at.button(key="who_Tất cả").click().run()
+    assert at.checkbox(key="todo_Quản lý thời hạn").value and at.session_state["planned"] == {"Quản lý thời hạn"}  # tick còn nguyên sau khi lọc
+    at.button(key="preset_Học đều").click().run()
+    assert at.session_state["planned"] == set()
+
+
+def test_app_shortcuts_and_guide():
+    at = run_app()
+    for key, tab in (("go_advice", TABS[1]), ("go_form", TABS[3])):
+        at.button(key=key).click().run()
+        assert not at.exception and at.session_state["tab"] == tab
+    assert "Ghi chú nhanh" not in html(at)
+    at.button(key="guide_button").click().run()
+    assert "Ghi chú nhanh" in html(at) and all(f"{i}. {name}" in html(at) for i, (name, _) in enumerate(ui.GUIDE, 1))
 
 
 def test_app_threshold(models):
     """Đổi ngưỡng: đồng hồ, phần mô phỏng và số liệu được-mất đổi theo; xác suất và hồ sơ mẫu giữ nguyên."""
     at = run_app()
     before = shown_risk(at)
-    assert "theo dõi từ 48%" in html(at)
+    assert "Theo dõi từ 48%" in html(at) and selected(at, "quick_") == ["48"]
+
+    def check(watch):
+        now = next(o for o in models[0]["options"] if round(100 * o["t"]) == watch)
+        assert not at.exception and shown_risk(at) == before and selected(at, "preset_") == ["Đang chững lại"] and at.session_state["watch"] == watch
+        hit, false, miss, safe = per_hundred(now)
+        for part in (f"Ngưỡng theo dõi: {watch}%", f"Theo dõi từ {watch}%", f"Bên trái vạch đứng ({watch}%)", f"Bỏ sót {100 - round(100 * now['recall'])} trong 100", "ngưỡng mặc định 48%",
+                     f"báo đúng {hit}, báo nhầm {false}, bỏ sót {miss}, an toàn {safe}"):
+            assert part in html(at), part
+
     at.select_slider(key="watch").set_value(36).run()
-    now = next(o for o in models[0]["options"] if o["t"] == 0.36)
-    assert not at.exception and shown_risk(at) == before and at.session_state["preset"] == "Đang chững lại"
-    for part in ("theo dõi từ 36%", "Bên trái vạch đứng (36%)", f"Bỏ sót {100 - round(100 * now['recall'])} trong 100", "ngưỡng mặc định 48%"):
-        assert part in html(at), part
+    check(36)
+    for t in (30, 54, 48):
+        at.button(key=f"quick_{t}").click().run()
+        check(t)
+        assert selected(at, "quick_") == [str(t)]
 
 
 def test_app_reports_inconsistent_input():
@@ -218,3 +330,5 @@ def test_app_reports_inconsistent_input():
     at.run()
     assert not at.exception and at.error
     assert "Xác suất rớt hoặc bỏ học" not in html(at) and "Điểm dự đoán" not in html(at)
+    at.button(key="reset").click().run()
+    assert not at.exception and not at.error and shown_risk(at) == 86

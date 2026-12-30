@@ -1,4 +1,6 @@
 """Logic của ứng dụng demo: dựng dòng đặc trưng, dự đoán, đề xuất hỗ trợ. Không phụ thuộc Streamlit."""
+import math
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -7,16 +9,60 @@ from .config import CLICK_TYPES, CUTOFF, MODELS
 
 CLICK_COLS = [f"clicks_{k}" for k in CLICK_TYPES] + ["clicks_other"]
 
-# Ba hồ sơ mẫu do người viết đặt ra để thử nhanh, không phải sinh viên có thật.
+# Khoảng giá trị của từng ô nhập số; mô phỏng cũng không vượt quá các khoảng này.
+LIMITS = dict(n_due=(1, 6), n_submitted=(0, 6), n_banked=(0, 6), early_score_mean=(0, 100), early_score_min=(0, 100), mean_delay=(-60, 60),
+              active_days=(0, 116), days_since_last_active=(0, 120), n_sites=(0, 400), clicks_last_28d=(0, 10000), clicks_before_start=(0, 10000),
+              studied_credits=(30, 655), num_of_prev_attempts=(0, 6), days_registered=(0, 320)) | dict.fromkeys(CLICK_COLS, (0, 20000))
+UNKNOWN = "Không rõ"
+
+# Ba hồ sơ mẫu do người viết đặt ra để thử nhanh, không phải sinh viên có thật. Mỗi hồ sơ gồm đủ mọi ô của biểu mẫu.
+_COMMON = dict(n_due=3, n_banked=0, code_module="BBB", module_presentation_length=268, highest_education="A Level or Equivalent", age_band="0-35",
+               studied_credits=60, num_of_prev_attempts=0, days_registered=50, region="East Anglian Region", imd_band=UNKNOWN, gender="F", disability=False)
+
+
+def _preset(clicks, **kw):
+    return _COMMON | dict(zip(CLICK_COLS, clicks)) | kw
+
+
 PRESETS = {
-    "Học đều": dict(zip(CLICK_COLS, [420, 260, 230, 130, 35, 20, 180, 30])) | dict(active_days=52, n_sites=65, clicks_last_28d=260, clicks_before_start=60, days_since_last_active=1, n_submitted=3, mean_=82, min_=75, delay=-1),
-    "Đang chững lại": dict(zip(CLICK_COLS, [90, 50, 70, 30, 12, 4, 30, 4])) | dict(active_days=18, n_sites=26, clicks_last_28d=15, clicks_before_start=25, days_since_last_active=16, n_submitted=2, mean_=58, min_=48, delay=3),
-    "Gần như ngưng học": dict(zip(CLICK_COLS, [15, 8, 25, 8, 5, 1, 0, 0])) | dict(active_days=5, n_sites=10, clicks_last_28d=0, clicks_before_start=10, days_since_last_active=60, n_submitted=0, mean_=0, min_=0, delay=0),
+    "Học đều": _preset([420, 260, 230, 130, 35, 20, 180, 30], active_days=52, n_sites=65, clicks_last_28d=260, clicks_before_start=60,
+                       days_since_last_active=1, n_submitted=3, early_score_mean=82, early_score_min=75, mean_delay=-1),
+    "Đang chững lại": _preset([90, 50, 70, 30, 12, 4, 30, 4], active_days=18, n_sites=26, clicks_last_28d=15, clicks_before_start=25,
+                              days_since_last_active=16, n_submitted=2, early_score_mean=58, early_score_min=48, mean_delay=3),
+    "Gần như ngưng học": _preset([15, 8, 25, 8, 5, 1, 0, 0], active_days=5, n_sites=10, clicks_last_28d=0, clicks_before_start=10,
+                                 days_since_last_active=60, n_submitted=0, early_score_mean=0, early_score_min=0, mean_delay=0),
+}
+FIELDS = list(PRESETS["Học đều"])
+
+# Mức ưu tiên và người thực hiện của từng đề xuất trong advise()
+TAGS = {1: "Ưu tiên cao", 2: "Nên làm", 3: "Cân nhắc", 4: "Đang tốt"}
+ADVISOR, STUDENT = "advisor", "student"
+ROLES = {
+    "Hoàn thành các bài còn thiếu": ("🧑‍🎓 Sinh viên & GV", (ADVISOR, STUDENT)),
+    "Liên hệ trực tiếp với sinh viên": ("👩‍🏫 Cố vấn học tập", (ADVISOR,)),
+    "Phụ đạo kiến thức nền": ("🧑‍🎓 Sinh viên & GV", (ADVISOR, STUDENT)),
+    "Ôn lại phần đã học": ("🧑‍🎓 Sinh viên", (STUDENT,)),
+    "Lập lịch học đều đặn": ("🧑‍🎓 Sinh viên", (STUDENT,)),
+    "Quản lý thời hạn": ("🧑‍🎓 Sinh viên", (STUDENT,)),
+    "Tham gia diễn đàn môn học": ("🧑‍🎓 Sinh viên", (STUDENT,)),
+    "Xem lại khối lượng đăng ký": ("🧑‍🎓 Sinh viên & cố vấn", (ADVISOR, STUDENT)),
+    "Trao đổi trực tiếp": ("👩‍🏫 Cố vấn học tập", (ADVISOR,)),
+    "Duy trì nhịp học hiện tại": ("✅ Ổn định", (ADVISOR, STUDENT)),
 }
 
 
 def load_bundle():
     return joblib.load(MODELS / "demo.joblib"), joblib.load(MODELS / "clusters.joblib")
+
+
+def from_form(state):
+    """Chuyển giá trị các ô nhập (khóa là tên trong FIELDS) thành hồ sơ v theo tên cột của dữ liệu huấn luyện."""
+    v = {k: float(state[k]) if k in LIMITS else state[k] for k in FIELDS}
+    v["module_presentation_length"] = float(v["module_presentation_length"])
+    v["date_registration"] = -v.pop("days_registered")
+    v["imd_band"] = None if v["imd_band"] == UNKNOWN else v["imd_band"]
+    v["disability"] = "Y" if v["disability"] else "N"
+    return v
 
 
 def validate(v):
@@ -141,9 +187,28 @@ def compare(row, ref):
     return out
 
 
+def _whole(values, total):
+    """Làm tròn các số không âm thành số nguyên có tổng đúng bằng total: lấy phần nguyên rồi cộng 1 cho các số có phần lẻ lớn nhất."""
+    out = [math.floor(x + 1e-9) for x in values]
+    for i in sorted(range(len(out)), key=lambda i: out[i] - values[i])[:total - sum(out)]:
+        out[i] += 1
+    return out
+
+
+def _drop_recent(v):
+    """Lượt nhấp còn lại khi bỏ 28 ngày cuối, coi phần bị bỏ trải đều trên mọi loại học liệu."""
+    total = sum(v[c] for c in CLICK_COLS)
+    left = total - v["clicks_last_28d"]
+    return dict(zip(CLICK_COLS, map(float, _whole([v[c] * left / total for c in CLICK_COLS], round(left)))))
+
+
 def scenarios(v, ref, at_risk):
-    """Các thay đổi giả định trên hồ sơ v: cải thiện nếu đang có nguy cơ, xấu đi nếu đang ổn. Trả về [(tên, cách đổi, {cột: giá trị mới})]."""
-    out, total = [], sum(v[c] for c in CLICK_COLS)
+    """Các thay đổi giả định trên hồ sơ v: cải thiện nếu đang có nguy cơ, xấu đi nếu đang ổn. Trả về [(tên, cách đổi, {cột: giá trị mới})].
+
+    Giá trị mới là số nguyên trong LIMITS, nên đưa thẳng vào ô nhập được và cho đúng xác suất đã mô phỏng.
+    """
+    out = []
+    add = lambda c, n: min(v[c] + n, float(LIMITS[c][1]))
     if at_risk:
         due, miss = int(v["n_due"]), int(v["n_due"] - v["n_submitted"] - v["n_banked"])
         if miss > 0 and v["n_submitted"] > 0:
@@ -152,9 +217,9 @@ def scenarios(v, ref, at_risk):
             out.append((f"Nộp đủ {miss} bài", "Mỗi bài đạt 60 điểm", dict(n_submitted=float(miss), early_score_mean=60.0, early_score_min=60.0, mean_delay=0.0)))
         if v["days_since_last_active"] >= 7 or v["active_days"] < ref["active_days"][1]:
             out.append(("Học lại đều đặn", "Thêm 8 ngày học, 60 lượt nhấp", dict(
-                active_days=v["active_days"] + 8, days_since_last_active=1.0, n_sites=v["n_sites"] + 5,
-                clicks_last_28d=v["clicks_last_28d"] + 60, clicks_oucontent=v["clicks_oucontent"] + 60)))
-        goal = ref["early_score_mean"][0]
+                active_days=add("active_days", 8), days_since_last_active=1.0, n_sites=add("n_sites", 5),
+                clicks_last_28d=add("clicks_last_28d", 60), clicks_oucontent=add("clicks_oucontent", 60))))
+        goal = float(math.ceil(ref["early_score_mean"][0]))
         if v["n_submitted"] > 0 and v["early_score_mean"] < goal:
             low = max(v["early_score_min"], min(60.0, goal))
             out.append(("Nâng điểm trung bình", f"Từ {v['early_score_mean']:.0f} lên {goal:.0f}, thấp nhất {low:.0f}", dict(early_score_mean=goal, early_score_min=low)))
@@ -163,20 +228,46 @@ def scenarios(v, ref, at_risk):
             left = v["n_submitted"] - 1
             out.append(("Bỏ lỡ 1 bài", f"Nộp {left + v['n_banked']:.0f} trên {v['n_due']:.0f} bài", {"n_submitted": left}))
         if v["clicks_last_28d"] > 0:
-            keep = 1 - v["clicks_last_28d"] / total  # bỏ phần hoạt động của 28 ngày cuối, coi như trải đều trên mọi loại học liệu
-            out.append(("Nghỉ học 28 ngày", "Không truy cập trong 4 tuần cuối", {c: v[c] * keep for c in CLICK_COLS} | dict(
-                clicks_last_28d=0.0, days_since_last_active=28.0, active_days=max(1.0, round(v["active_days"] * keep)) if keep > 0 else 0.0,
-                n_sites=v["n_sites"] if keep > 0 else 0.0)))
+            left = _drop_recent(v)
+            some = sum(left.values()) > 0
+            keep = sum(left.values()) / sum(v[c] for c in CLICK_COLS)
+            out.append(("Nghỉ học 28 ngày", "Không truy cập trong 4 tuần cuối", left | dict(
+                clicks_last_28d=0.0, days_since_last_active=28.0, active_days=max(1.0, float(round(v["active_days"] * keep))) if some else 0.0,
+                n_sites=v["n_sites"] if some else 0.0)))
     return out
 
 
 def what_if(bundle, clusters, v, result):
-    """Cho mô hình chấm lại hồ sơ theo từng giả định và khi gộp tất cả. Trả về [{name, how, risk}], dòng đầu là hiện tại."""
+    """Cho mô hình chấm lại hồ sơ theo từng giả định và khi gộp tất cả. Trả về [{name, how, risk, new}], dòng đầu là hiện tại; new: các cột bị đổi."""
     items = scenarios(v, bundle["reference"][v["code_module"]], result["at_risk"])
-    risk = lambda new: predict(bundle, clusters, build_row(v | new))["risk"]
-    out = [dict(name="Hiện tại", how="Hồ sơ đang xem", risk=result["risk"])] + [dict(name=n, how=h, risk=risk(new)) for n, h, new in items]
+    row = lambda name, how, new: dict(name=name, how=how, risk=predict(bundle, clusters, build_row(v | new))["risk"], new=new)
+    out = [dict(name="Hiện tại", how="Hồ sơ đang xem", risk=result["risk"], new={})] + [row(*i) for i in items]
     if len(items) > 1:
-        p = risk({k: x for _, _, new in items for k, x in new.items()})
-        how = ("Xuống dưới" if p < bundle["threshold"] else "Vẫn trên") + " ngưỡng cảnh báo" if result["at_risk"] else "Bỏ bài và nghỉ học"
-        out.append(dict(name=("Làm cả hai việc" if len(items) == 2 else "Làm cả ba việc") if result["at_risk"] else "Cả hai cùng lúc", how=how, risk=p))
+        both = row("Cả hai cùng lúc", "Bỏ bài và nghỉ học", {k: x for _, _, new in items for k, x in new.items()})
+        if result["at_risk"]:
+            both |= dict(name="Làm cả hai việc" if len(items) == 2 else "Làm cả ba việc",
+                         how=("Xuống dưới" if both["risk"] < bundle["threshold"] else "Vẫn trên") + " ngưỡng cảnh báo")
+        out.append(both)
     return out
+
+
+def per_hundred(option):
+    """Quy một ngưỡng {flagged, precision, recall} ra 100 sinh viên: (báo đúng, báo nhầm, bỏ sót, an toàn). Hai số đầu cộng lại đúng bằng số bị cảnh báo."""
+    flagged, hit = 100 * option["flagged"], 100 * option["flagged"] * option["precision"]
+    miss = hit / option["recall"] - hit
+    return (*_whole([hit, flagged - hit], round(flagged)), *_whole([miss, 100 - flagged - miss], 100 - round(flagged)))
+
+
+def percent(p):
+    return ">99%" if p > 0.99 else "<1%" if p < 0.01 else f"{p:.0%}"
+
+
+def note(v, out, items, watch, planned=()):
+    """Phiếu tư vấn dạng chữ thuần để dán vào email hoặc tin nhắn. items: kết quả của advise(); planned: các việc đã tick."""
+    absent = "chưa từng truy cập" if sum(v[c] for c in CLICK_COLS) == 0 else f"{v['days_since_last_active']:.0f} ngày"
+    lines = [f"[PHIẾU TƯ VẤN SỚM - MÔN {v['code_module']} - NGÀY {CUTOFF}]",
+             f"- Nguy cơ rớt hoặc bỏ học: {percent(out['risk'])}, mức {out['level'].lower()} (ngưỡng theo dõi: {watch:.0%})",
+             f"- Điểm dự đoán: {out['score']:.0f}/100 | Bài đã nộp: {v['n_submitted'] + v['n_banked']:.0f}/{v['n_due']:.0f} | Vắng mặt: {absent}",
+             "Việc cần làm:"]
+    lines += [f"{i}. [{TAGS[k]}] {title}: {text}" + (" (đã đưa vào kế hoạch)" if title in planned else "") for i, (k, title, text) in enumerate(items, 1)]
+    return "\n".join(lines + ["Kết quả chỉ để gợi ý hỗ trợ, không thay cho đánh giá của giảng viên."])

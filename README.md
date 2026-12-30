@@ -74,19 +74,19 @@ Bộ thư viện có PyTorch bản CPU (tải khoảng 127 MB trên Windows), ch
 | Nghiệm thu từ đầu và ghi báo cáo kiểm thử | `.\.venv\Scripts\python scripts\acceptance.py` |
 | Mở demo | `.\.venv\Scripts\python -m streamlit run app\streamlit_app.py` |
 
-Mô hình cho demo đã có sẵn trong `models/`, nên có thể mở demo ngay sau khi cài đặt, không cần tải dữ liệu. Phông chữ Be Vietnam Pro được tải từ Google Fonts; khi không có mạng, ứng dụng dùng phông của hệ thống. Chạy toàn bộ notebook mất khoảng 30 phút trên máy phát triển khi chạy lần lượt (`NB_JOBS=1`, hợp với máy 8 GB RAM); mặc định chạy 3 notebook cùng lúc.
+Mô hình cho demo đã có sẵn trong `models/`, nên có thể mở demo ngay sau khi cài đặt, không cần tải dữ liệu. Giao diện dùng phông có sẵn của hệ thống nên mở được cả khi không có mạng. Chạy toàn bộ notebook mất khoảng 30 phút trên máy phát triển khi chạy lần lượt (`NB_JOBS=1`, hợp với máy 8 GB RAM); mặc định chạy 3 notebook cùng lúc.
 
 ## Demo
 
 ![Giao diện demo](app/preview.png)
 
-Cột trái luôn hiện xác suất nguy cơ, kết luận và điểm dự đoán; phần chi tiết chia thành năm tab:
+Thanh đầu trang cho biết môn, kỳ khai giảng, ngưỡng đang dùng, và có ba hồ sơ mẫu cùng nút "↺ Đặt lại". Ba hồ sơ này do người viết đặt ra, không phải sinh viên có thật. Cột trái luôn hiện xác suất nguy cơ, lời khuyên, điểm dự đoán và nhóm tương tác; phần chi tiết chia thành năm tab:
 
-- **So sánh**: sinh viên khác nhóm đạt cùng môn ở đâu, thuộc nhóm tương tác nào.
-- **Nên làm gì**: đề xuất hỗ trợ theo mức ưu tiên.
-- **Nếu thay đổi**: mô hình chấm lại hồ sơ khi giả sử sinh viên nộp đủ bài, học lại hoặc nâng điểm. Đây là ước tính theo tương quan, không phải tác động nhân quả.
-- **Thông tin sinh viên**: các ô nhập; sửa số nào kết quả đổi theo ngay. Ba hồ sơ mẫu là do người viết đặt ra, không phải sinh viên có thật.
-- **Ngưỡng cảnh báo**: chọn cảnh báo từ xác suất bao nhiêu; hiện ngay số sinh viên phải liên hệ, tỉ lệ cảnh báo đúng và tỉ lệ bắt được.
+- **Đối chiếu**: sinh viên khác nhóm đạt cùng môn ở đâu, thuộc nhóm tương tác nào.
+- **Khuyến nghị**: việc cần làm theo mức ưu tiên; lọc theo người thực hiện, tick vào kế hoạch, sao chép phiếu tư vấn để gửi email hoặc tin nhắn.
+- **Mô phỏng thay đổi**: mô hình chấm lại hồ sơ khi giả sử sinh viên nộp đủ bài, học lại hoặc nâng điểm; nút "Thử áp dụng" đưa kịch bản vào hồ sơ. Đây là ước tính theo tương quan, không phải tác động nhân quả.
+- **Hồ sơ sinh viên**: 30 ô nhập chia thành bốn thẻ; sửa số nào kết quả đổi theo ngay.
+- **Ngưỡng cảnh báo**: chọn cảnh báo từ xác suất bao nhiêu (20–54%); hiện ngay số sinh viên phải liên hệ, tỉ lệ cảnh báo đúng, tỉ lệ bắt được và phân bổ trên 100 sinh viên.
 
 Nguy cơ do Random Forest dự đoán, điểm do Multi-task dự đoán. Demo chỉ dùng trọng số đã học nên không cần PyTorch khi chạy.
 
