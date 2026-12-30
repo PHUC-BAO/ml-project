@@ -56,7 +56,7 @@ Thêm ba thư mục ngoài mục 4: `app/` (demo Streamlit), `models/` (mô hìn
 ## Giai đoạn 6 – So sánh, giải thích, demo
 
 - **Permutation importance trên biến gốc** thay cho SHAP: không thêm thư viện, và xáo trộn trước tiền xử lý giúp gộp đúng các cột one-hot của cùng một biến.
-- **Demo dùng bản scikit-learn** của mô hình tốt nhất theo Validation; kết quả tương đương Cách 1 nhưng phục vụ nhanh hơn. Ngưỡng cảnh báo chọn theo F1 macro trên Validation, ngưỡng "cao" là mức nhỏ nhất đạt precision ≥ 85%.
+- **Demo dùng bản scikit-learn** của mô hình nguy cơ tốt nhất theo Validation; kết quả tương đương Cách 1 nhưng phục vụ nhanh hơn. Mô hình điểm được đổi ở giai đoạn 10. Ngưỡng cảnh báo chọn theo F1 macro trên Validation, ngưỡng "cao" là mức nhỏ nhất đạt precision ≥ 85%.
 - **Đề xuất hỗ trợ là quy tắc**, so sinh viên với nhóm Đạt/Xuất sắc cùng môn trong Train. Đây không phải khuyến nghị nhân quả.
 - **Giao diện demo xanh biển nhạt và trắng, gọn trong một màn hình**: kết quả nằm cố định bên trái để thấy ngay thay đổi khi sửa số; đỏ chỉ dùng cho cảnh báo và luôn đi kèm biểu tượng, chữ. Dùng hai cột thay cho thanh bên của Streamlit vì trên điện thoại thanh bên bị thu gọn, làm mất phần kết quả.
 - **"Nếu thay đổi"** chấm lại hồ sơ bằng chính mô hình đã huấn luyện. Mức thay đổi (thêm 8 ngày học và 60 lượt nhấp, mỗi bài 60 điểm, nâng điểm lên phân vị 25% của nhóm đạt) là giả định do người viết chọn để minh họa, không ước lượng từ dữ liệu.
@@ -92,3 +92,13 @@ Danh sách 13 mô hình ban đầu không phải yêu cầu bắt buộc của g
 - **Số liệu của các mô hình đã bỏ** vẫn xem lại được: bản đầy đủ ở nhánh `multitask-multimodal`; notebook so sánh đủ bảy mô hình nhị phân ở commit `86a1562`.
 - **Notebook `06_comparison/03_reliability`** trả lời câu hỏi mà cách chia ngẫu nhiên không trả lời được: sang năm học mới, sang môn học mới, độ khớp của xác suất, và demo đúng đến đâu với sinh viên thật.
 - **Phép thử xáo trộn nhãn lặp 20 lần.** Bản đầu chỉ lặp 5 lần và cả 5 đều trên 0,5; thử thêm 90 lần thì dao động hai phía (0,40–0,61, trung bình 0,51), nên một vài lần là không đủ để kết luận.
+
+## Giai đoạn 10 – Cập nhật demo
+
+- **Mô hình điểm đổi từ Linear Regression sang Multi-task.** Tiêu chí như cũ là RMSE trên Validation: 11,91 so với 12,59. Gradient Boosting mặc định đạt 11,76 nhưng chưa được tự cài đặt, dò tham số và đối chiếu như các mô hình của dự án, nên không đưa vào demo.
+- **Nguy cơ vẫn dùng Random Forest**, vì F1 trên Validation cao hơn Multi-task (0,789 bản scikit-learn, 0,783 Multi-task) và xác suất đã được kiểm tra là khớp thực tế.
+- **Demo chỉ mang theo trọng số**, lan truyền xuôi bằng NumPy trong `net_score`. Không cần PyTorch khi chạy; điểm trên Test trùng với mạng trong notebook 07.
+- **Giới hạn đã đo của Multi-task.** Lợi thế so với Linear Regression chỉ có trong các khóa đã học. Học từ 2013 rồi chấm trên 2014 thì hai mô hình ngang nhau ở môn đã biết (RMSE 14,12 và 14,16), và Multi-task kém hơn ở môn chưa từng học (17,2 so với 15,6). Demo chỉ cho chọn 7 môn đã học nên vẫn dùng Multi-task, và ghi rõ cần huấn luyện lại cho khóa mới.
+- **Phép thử "năm mới" được tách lại.** Bản đầu tính cả môn CCC, vốn chỉ mở từ 2014, nên lẫn ảnh hưởng của môn mới. Nay có thêm bảng chỉ gồm các môn đã có ở 2013.
+- **Người dùng chọn được ngưỡng cảnh báo** từ 20% đến 54%, mặc định 48% (F1 cao nhất). Chọn ngưỡng nào tùy số sinh viên mà nhà trường có thể liên hệ, nên demo đưa ra cái được và cái mất thay vì chọn hộ. Mức "Cao" giữ nguyên từ 56%.
+- **Số liệu của từng ngưỡng đo trên Validation**, không dùng Test. Đối chiếu sau đó với Test: tỉ lệ bắt được thấp hơn trung bình khoảng 4 điểm %, hai chỉ số kia lệch không quá khoảng 2 điểm %.

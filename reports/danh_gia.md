@@ -9,8 +9,8 @@ Trả lời từng câu hỏi đánh giá. Mọi con số lấy từ output củ
 | 1. Tiền xử lý | Đạt | Không thấy rò rỉ dữ liệu |
 | 2. Mô hình | Đạt | Giữ 8 thuật toán cơ bản và Multi-task, bỏ 7 mô hình không phù hợp |
 | 3. Thực nghiệm | Đạt | Tốt trong cùng các khóa đã học; giảm khi sang năm mới, môn mới |
-| 4. Demo | Đạt, còn hạn chế | Đúng 78,7% số lượt, nhưng bỏ sót 37% số lượt rớt/bỏ học |
-| 5. Phân tích | Đạt | Cải thiện đáng làm nhất: thay mô hình dự đoán điểm trong demo |
+| 4. Demo | Đạt, còn hạn chế | Đúng 78,7% số lượt, sai số điểm trung bình 8,9; ngưỡng mặc định bỏ sót 37% số lượt rớt/bỏ học |
+| 5. Phân tích | Đạt | Muốn tốt hơn cần thêm thông tin, không phải thêm thuật toán |
 
 ## 1. Tiền xử lý dữ liệu
 
@@ -56,10 +56,10 @@ Chia 70/15/15 (17 826, 3 819, 3 820 dòng) **theo sinh viên**, vì 3 538 ngư�
 | Linear Regression, Ridge | dự đoán điểm | dễ hiểu; Ridge kiểm tra ảnh hưởng của các biến tương quan |
 | Logistic Regression | cảnh báo nguy cơ | F1 ngang Random Forest, dễ giải thích |
 | Decision Tree | cảnh báo nguy cơ | đọc được thành luật; là nền của Random Forest |
-| Random Forest | cảnh báo nguy cơ, 4 mức | F1 Validation cao nhất; đang dùng trong demo |
+| Random Forest | cảnh báo nguy cơ, 4 mức | F1 Validation cao nhất; cảnh báo nguy cơ trong demo |
 | Softmax Regression | 4 mức kết quả | bản nhiều lớp của Logistic |
 | K-Means, K-Means++ | nhóm tương tác | ba nhóm có tỉ lệ rớt/bỏ học 77%, 38%, 20% |
-| Multi-task | nguy cơ và điểm cùng lúc | một mạng nhỏ, sai số điểm thấp nhất |
+| Multi-task | nguy cơ và điểm cùng lúc | một mạng nhỏ, sai số điểm thấp nhất; dự đoán điểm trong demo |
 
 | Đã bỏ | Vì sao |
 |---|---|
@@ -74,7 +74,7 @@ Số liệu đầy đủ ở [DECISIONS.md](../DECISIONS.md), giai đoạn 9. C�
 
 **Các thuật toán đã triển khai và huấn luyện đúng chưa?** Đúng, theo hai loại bằng chứng:
 
-- Mỗi thuật toán làm hai cách, tự viết bằng NumPy và dùng thư viện, trên cùng dữ liệu. **Cả 42 phép kiểm tra đều đạt** ([báo cáo kiểm thử](test_report.md)), gồm đối chiếu hai cách, kiểm tra đạo hàm, loss giảm dần và chạy hai lần cho cùng kết quả.
+- Mỗi thuật toán làm hai cách, tự viết bằng NumPy và dùng thư viện, trên cùng dữ liệu. **Cả 43 phép kiểm tra đều đạt** ([báo cáo kiểm thử](test_report.md)), gồm đối chiếu hai cách, kiểm tra đạo hàm, loss giảm dần và chạy hai lần cho cùng kết quả.
 - Mọi mô hình phân loại và hồi quy đều hơn mức đoán đơn giản trên Test.
 
 "Đúng" ở đây nghĩa là cài đặt đúng, không phải dự đoán lúc nào cũng trúng; độ chính xác nằm ở mục 3 và 4.
@@ -149,11 +149,14 @@ Với 4 mức kết quả, Random Forest tốt nhất nhưng F1 macro chỉ 0,48
 | Thay đổi | Ảnh hưởng | Kết luận |
 |---|---|---|
 | Đổi seed 10 lần | F1 0,789 ± 0,002 | ổn định |
-| Đổi cách chia 5 lần | F1 0,778 ± 0,001; RMSE 13,07 ± 0,16 | ổn định |
-| Học khóa 2013, chấm khóa 2014 | F1 giảm 0,02; RMSE tăng 0,89 | nên huấn luyện lại mỗi khóa |
+| Đổi cách chia 5 lần | F1 0,778 ± 0,001; RMSE của Linear Regression 13,07 ± 0,16 | ổn định |
+| Học khóa 2013, chấm khóa 2014, nguy cơ | F1 giảm 0,015 ở môn đã biết; 0,02 nếu tính cả môn mới | giảm nhẹ |
+| Học khóa 2013, chấm khóa 2014, điểm (môn đã biết) | RMSE Multi-task 12,2 → 14,1; Linear Regression 13,0 → 14,2 | hai mô hình ngang nhau; cần huấn luyện lại mỗi khóa |
 | Môn chưa từng học, nguy cơ | ROC-AUC 0,864 → 0,846 | vẫn dùng được |
-| Môn chưa từng học, điểm | RMSE 12,5 → 15,6; riêng môn GGG 10,3 → 24,8 | không nên dùng |
+| Môn chưa từng học, điểm | RMSE Multi-task 11,8 → 17,2; Linear Regression 12,5 → 15,6 | không nên dùng |
 | Tăng dữ liệu từ 70% lên 100% | F1 tăng chưa tới 0,002 | thêm sinh viên cùng loại không giúp nhiều |
+
+Như vậy, lợi thế của Multi-task khi dự đoán điểm chỉ đúng với các khóa đã có dữ liệu.
 
 Random Forest khớp Train chặt (F1 0,887 so với 0,795 trên Validation), nhưng kết quả trên dữ liệu mới vẫn cao nhất. Ở bài 4 mức, khoảng cách này lớn (0,801 so với 0,503) và là dấu hiệu overfitting rõ.
 
@@ -164,14 +167,14 @@ Random Forest khớp Train chặt (F1 0,887 so với 0,795 trên Validation), nh
 | Yêu cầu | Trong demo |
 |---|---|
 | Nhập thông tin học tập | Tab "Thông tin sinh viên", báo lỗi khi số liệu mâu thuẫn |
-| Dự đoán điểm số | Điểm trung bình các bài còn lại |
-| Cảnh báo nguy cơ rớt môn | Xác suất và ba mức Thấp, Cần theo dõi, Cao |
+| Dự đoán điểm số | Điểm trung bình các bài còn lại, do Multi-task dự đoán |
+| Cảnh báo nguy cơ rớt môn | Xác suất và ba mức Thấp, Cần theo dõi, Cao; chọn được ngưỡng ở tab "Ngưỡng cảnh báo" |
 | Phân nhóm theo tương tác | Ba nhóm thấp, trung bình, cao |
 | Đề xuất hỗ trợ | Tab "Nên làm gì", thêm tab "Nếu thay đổi" |
 
-Chưa có trong demo: dự đoán 4 mức kết quả, mô hình Multi-task, và nhập cả danh sách lớp từ file.
+Chưa có trong demo: dự đoán 4 mức kết quả và nhập cả danh sách lớp từ file.
 
-**Dự đoán của demo so với thực tế.** Đưa toàn bộ 3 820 lượt đăng ký của tập Test qua đúng mô hình trong demo:
+**Dự đoán của demo so với thực tế.** Đưa toàn bộ 3 820 lượt đăng ký của tập Test qua đúng mô hình trong demo, với ngưỡng mặc định 48%:
 
 | Mức demo báo | Số lượt | Rớt/bỏ học thật |
 |---|---|---|
@@ -181,23 +184,32 @@ Chưa có trong demo: dự đoán 4 mức kết quả, mô hình Multi-task, và
 
 - **Nguy cơ:** đúng 78,7% số lượt. Trong các cảnh báo, 78,8% là đúng. Bắt được 63,1% số lượt rớt/bỏ học, bỏ sót 558 lượt; báo nhầm 11,1% số lượt đạt.
 - **Xác suất đáng tin:** lệch trung bình khoảng 1 điểm % so với tần suất thật ([hình](figures/reliability_calibration.png)).
-- **Điểm số:** sai lệch trung bình 10,1 điểm; 59,7% số lượt lệch không quá 10 điểm; 11,7% lệch trên 20 điểm.
+- **Điểm số:** sai lệch trung bình 8,9 điểm; 67,2% số lượt lệch không quá 10 điểm; 9,4% lệch trên 20 điểm. Trước khi đổi sang Multi-task, ba con số này là 10,1 điểm; 59,7%; 11,7%.
+
+**Đổi ngưỡng cảnh báo được gì, mất gì?** Demo hiển thị số đo trên Validation; đo lại trên Test cho cùng xu hướng, riêng tỉ lệ bắt được thấp hơn trung bình khoảng 4 điểm %.
+
+| Ngưỡng (Test) | Bị cảnh báo | Cảnh báo đúng | Bắt được số lượt rớt/bỏ học |
+|---|---|---|---|
+| 30% | 50,2% | 63,5% | 80,4% |
+| 36% | 43,3% | 68,4% | 74,7% |
+| 48% (mặc định) | 31,7% | 78,8% | 63,1% |
+| 54% | 27,6% | 82,9% | 57,9% |
 
 Năm trong tám sinh viên lấy ngẫu nhiên từ tập Test:
 
 | Môn | Bài đã nộp | Demo báo | Kết quả thật | Điểm dự đoán | Điểm thật |
 |---|---|---|---|---|---|
-| CCC | 3/3 | 24%, Thấp | Đạt | 76 | 76 |
-| DDD | 3/3 | 38%, Thấp | Đạt | 60 | 67 |
-| GGG | 1/1 | 17%, Thấp | Xuất sắc | 73 | 85 |
+| CCC | 3/3 | 24%, Thấp | Đạt | 82 | 76 |
+| DDD | 3/3 | 38%, Thấp | Đạt | 65 | 67 |
+| GGG | 1/1 | 17%, Thấp | Xuất sắc | 78 | 85 |
 | CCC | 3/3 | 84%, Cao | Bỏ học | 26 | không nộp |
-| FFF | 2/2 | 13%, Thấp | **Bỏ học** (bỏ sót) | 80 | không nộp |
+| FFF | 2/2 | 13%, Thấp | **Bỏ học** (bỏ sót) | 82 | không nộp |
 
 **Tính ổn định, ứng dụng, hạn chế**
 
-- **Ổn định:** 300 hồ sơ ngẫu nhiên hợp lệ đều cho kết quả hợp lệ; mỗi lần dự đoán khoảng 0,06 giây; giao diện cho đúng kết quả của mô hình trên 200 sinh viên Test.
+- **Ổn định:** 300 hồ sơ ngẫu nhiên hợp lệ đều cho kết quả hợp lệ; mỗi lần dự đoán chưa tới 0,1 giây; giao diện cho đúng kết quả của mô hình trên 200 sinh viên Test.
 - **Ứng dụng:** giúp cố vấn học tập biết nên liên hệ ai trước vào khoảng 1/3 khóa học.
-- **Hạn chế:** chỉ dùng cho sinh viên còn học ở ngày 90; dữ liệu là 7 môn học từ xa của một trường ở Anh, 2013–2014, chưa kiểm tra trên sinh viên Việt Nam; báo nhầm cao hơn ở sinh viên có khai báo khuyết tật và ở vùng khó khăn nhất, nên chỉ dùng để mời hỗ trợ.
+- **Hạn chế:** chỉ dùng cho sinh viên còn học ở ngày 90; dữ liệu là 7 môn học từ xa của một trường ở Anh, 2013–2014, chưa kiểm tra trên sinh viên Việt Nam; khóa mới cần huấn luyện lại, môn mới không dùng được phần dự đoán điểm; báo nhầm cao hơn ở sinh viên có khai báo khuyết tật và ở vùng khó khăn nhất, nên chỉ dùng để mời hỗ trợ.
 
 ## 5. Phân tích kết quả
 
@@ -205,13 +217,13 @@ Năm trong tám sinh viên lấy ngẫu nhiên từ tập Test:
 
 | Mô hình | Ưu điểm | Nhược điểm |
 |---|---|---|
-| Linear, Ridge | nhanh, dễ giải thích | chỉ học quan hệ thẳng, sai số cao hơn Multi-task |
+| Linear, Ridge | nhanh, dễ giải thích | chỉ học quan hệ tuyến tính, sai số cao hơn Multi-task trong các khóa đã học |
 | Logistic Regression | F1 ngang mô hình tốt nhất, hệ số đọc được | không tự học tương tác giữa các biến |
 | Decision Tree | đọc được thành luật | kém nhất trong các mô hình nguy cơ được giữ |
 | Random Forest | F1 cao nhất, xác suất khớp thực tế | khó giải thích từng trường hợp, khớp Train chặt |
 | Softmax | cho xác suất cả 4 mức | nhận diện lớp Bỏ học kém |
 | K-Means | nhóm dễ hiểu, gắn rõ với nguy cơ | ranh giới là mức trên một dải liên tục (silhouette 0,298) |
-| Multi-task | một mạng cho hai việc, sai số điểm thấp nhất | khó giải thích, cần PyTorch hoặc tự viết đạo hàm |
+| Multi-task | một mạng cho hai việc, sai số điểm thấp nhất trong các khóa đã học | khó giải thích; sang khóa mới chỉ ngang Linear Regression, môn mới còn kém hơn |
 
 **Vì sao đạt được**
 
@@ -224,10 +236,14 @@ Năm trong tám sinh viên lấy ngẫu nhiên từ tập Test:
 - **558 lượt bị bỏ sót trông giống sinh viên đạt** ở ngày 90: nộp đủ bài, điểm trung vị 78 (nhóm đạt 82), 32 ngày học (nhóm đạt 35). Nguyên nhân rớt của họ đến sau ngày 90 hoặc nằm ngoài dữ liệu, như công việc, sức khỏe.
 - **Mỗi môn có thang điểm và số bài riêng**, nên mô hình điểm không chuyển sang môn mới được.
 
-**Đề xuất cải tiến, theo thứ tự nên làm**
+**Đã cải tiến sau khi đánh giá**
 
-1. **Thay mô hình điểm trong demo.** Multi-task có RMSE 11,91 trên Validation so với 12,59 của Linear Regression đang dùng. Gradient Boosting mặc định đạt 11,76 và dễ cài hơn.
-2. **Cho chọn ngưỡng cảnh báo.** Hạ ngưỡng từ 0,48 xuống 0,35 thì tỉ lệ bắt được trên Validation tăng từ 67,5% lên 79,7%, đổi lại số sinh viên bị cảnh báo tăng từ 33% lên 46%.
-3. **Dự đoán lại nhiều lần trong khóa**, ví dụ ngày 60, 90, 120, để bắt nhóm chỉ sa sút về sau.
-4. **Huấn luyện lại sau mỗi khóa** và chỉ dự đoán điểm cho môn đã có dữ liệu.
-5. **Thu thập dữ liệu của trường mình** trước khi dùng thật.
+- Mô hình điểm trong demo đổi từ Linear Regression sang Multi-task: sai số trung bình trên Test giảm từ 10,1 xuống 8,9 điểm.
+- Demo cho chọn ngưỡng cảnh báo và cho thấy cái giá của từng ngưỡng.
+
+**Đề xuất tiếp theo, theo thứ tự nên làm**
+
+1. **Dự đoán lại nhiều lần trong khóa**, ví dụ ngày 60, 90, 120, để bắt nhóm chỉ sa sút về sau. Đây là cách bớt bỏ sót mà không phải tăng báo nhầm.
+2. **Huấn luyện lại sau mỗi khóa** và chỉ dự đoán điểm cho môn đã có dữ liệu.
+3. **Cho nhập cả danh sách lớp từ file**, để cố vấn xếp thứ tự liên hệ thay vì nhập từng người.
+4. **Thu thập dữ liệu của trường mình** trước khi dùng thật.

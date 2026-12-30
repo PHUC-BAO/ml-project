@@ -9,7 +9,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import demo_ui as ui  # noqa: E402
-from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, predict, validate, verdict, what_if  # noqa: E402
+from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, predict, validate, verdict, what_if, with_threshold  # noqa: E402
 from src.preprocess import ORDINAL  # noqa: E402
 
 st.set_page_config(page_title="Cảnh báo sớm kết quả học tập", page_icon="🎓", layout="wide")
@@ -91,6 +91,16 @@ def student_form():
     return v
 
 
+def threshold_form():
+    """Thanh chọn ngưỡng cảnh báo; trả về bundle dùng ngưỡng đó."""
+    st.html(ui.threshold_intro())
+    options = {round(100 * o["t"]): o for o in B["options"]}
+    default = round(100 * B["threshold"])
+    watch = st.select_slider("Cảnh báo khi xác suất từ", list(options), default, format_func="{}%".format, key="watch")
+    st.html(ui.tradeoff(options[watch], options[default], B["n_val"]))
+    return with_threshold(B, options[watch]["t"])
+
+
 st.html(ui.CSS)
 left, right = st.columns([1, 2.6])
 with left, st.container(key="result"):
@@ -99,12 +109,14 @@ with left, st.container(key="result"):
     summary = st.container()
 with right, st.container(key="detail"):
     alert = st.container()
-    tab_compare, tab_advice, tab_sim, tab_form = st.tabs(["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên"])
+    tab_compare, tab_advice, tab_sim, tab_form, tab_watch = st.tabs(["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên", "Ngưỡng cảnh báo"])
     foot = st.container()
 
-# Ô nhập nằm ở tab cuối nhưng phải đọc trước, vì mọi phần còn lại đều tính từ đó.
+# Hai tab cuối chứa ô nhập nên phải đọc trước, vì mọi phần còn lại đều tính từ đó.
 with tab_form:
     v = student_form()
+with tab_watch:
+    M = threshold_form()
 title.html(ui.header(v["code_module"]))
 foot.html(ui.footer(B["risk_name"], B["val_auc"], B["score_name"]))
 
@@ -115,11 +127,11 @@ if errors:
     st.stop()
 
 row, ref = build_row(v), B["reference"][v["code_module"]]
-out = predict(B, C, row)
+out = predict(M, C, row)
 note = "Chưa có bài được chấm, độ tin cậy thấp" if v["n_submitted"] == 0 else f"Trung bình các bài còn lại, sai số khoảng {B['score_mae']:.0f} điểm"
-summary.html(ui.result(out, verdict(row, out), note, B["threshold"], B["high"]))
+summary.html(ui.result(out, verdict(row, out), note, M["threshold"], M["high"]))
 with tab_compare:
     st.html(ui.bars(compare(row, ref)))
     st.html(ui.groups(list(C["profile"]["ty_le_nguy_co"].items()), out["group"]))
 tab_advice.html(ui.advice(advise(row, out, ref)))
-tab_sim.html(ui.simulation(what_if(B, C, v, out), out["at_risk"], B["threshold"], B["high"]))
+tab_sim.html(ui.simulation(what_if(M, C, v, out), out["at_risk"], M["threshold"], M["high"]))

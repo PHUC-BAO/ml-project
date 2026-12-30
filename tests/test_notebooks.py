@@ -64,4 +64,4 @@ def test_all_model_checks_passed():
     files = list(METRICS.glob("*.json"))
     assert len(files) >= 9
     checks = [c for p in files for c in json.loads(p.read_text(encoding="utf-8"))["checks"]]
-    assert len(checks) >= 42 and all(c["passed"] for c in checks)
+    assert len(checks) >= 43 and all(c["passed"] for c in checks)

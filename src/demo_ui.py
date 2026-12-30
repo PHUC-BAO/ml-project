@@ -119,14 +119,33 @@ def result(out, sentence, score_note, watch, high):
           f'<span style="font-size:15px;line-height:1.4"><b style="display:block;font-weight:600">Điểm dự đoán / 100</b>{escape(score_note)}</span></div>')
 
 
+def _bar(w):
+    """Một thanh ngang. width, mid: phần trăm chiều dài của thanh và của vạch mốc; low: tô đỏ vì dưới mốc cần chú ý."""
+    color = RED if w["low"] else DEEP
+    return (f'<div style="margin-bottom:20px"><div class="row"><span style="font-weight:500">{escape(w["label"])}</span><strong style="font-size:20px;line-height:1.2">{escape(w["value"])}</strong></div>'
+            f'<div class="bar" aria-hidden="true"><span style="width:{w["width"]:.1f}%;background:{color}"></span><i style="left:{w["mid"]:.1f}%"></i></div>'
+            f'<div class="row" style="font-size:14px"><span style="font-weight:600;color:{RED if w["low"] else BODY}">{escape(w["note"])}</span><span style="color:{SUB}">{escape(w["ref"])}</span></div></div>')
+
+
 def bars(rows):
-    html = heading("Khác sinh viên đạt môn ở đâu?", "Vạch đứng là mức giữa của những sinh viên đạt môn này.")
-    for w in rows:
-        color = RED if w["low"] else DEEP
-        html += (f'<div style="margin-bottom:20px"><div class="row"><span style="font-weight:500">{escape(w["label"])}</span><strong style="font-size:20px;line-height:1.2">{escape(w["value"])}</strong></div>'
-                 f'<div class="bar" aria-hidden="true"><span style="width:{w["width"]:.1f}%;background:{color}"></span><i style="left:{w["mid"]:.1f}%"></i></div>'
-                 f'<div class="row" style="font-size:14px"><span style="font-weight:600;color:{RED if w["low"] else BODY}">{escape(w["note"])}</span><span style="color:{SUB}">nhóm đạt: {escape(w["ref"])}</span></div></div>')
-    return _wrap(html)
+    return _wrap(heading("Khác sinh viên đạt môn ở đâu?", "Vạch đứng là mức giữa của những sinh viên đạt môn này.")
+                 + "".join(_bar(w | {"ref": f"nhóm đạt: {w['ref']}"}) for w in rows))
+
+
+def threshold_intro():
+    return _wrap(heading("Cảnh báo từ mức nào?", "Hạ ngưỡng thì ít bỏ sót hơn, nhưng báo nhầm nhiều hơn. Chọn theo số sinh viên mà cố vấn có thể liên hệ."))
+
+
+def tradeoff(now, default, n):
+    """Cái được và cái mất của ngưỡng đang chọn so với mặc định; now, default: {t, flagged, precision, recall}, đo trên n lượt."""
+    num = lambda q: f"{100 * q:.0f}"
+    rows = [("Sinh viên bị cảnh báo", "flagged", "trong mỗi 100 sinh viên"),
+            ("Cảnh báo đúng", "precision", f"{100 - round(100 * now['precision'])} trong 100 cảnh báo là nhầm"),
+            ("Bắt được sinh viên rớt hoặc bỏ học", "recall", f"Bỏ sót {100 - round(100 * now['recall'])} trong 100 trường hợp")]
+    html = "".join(_bar(dict(label=label, value=num(now[k]) + ("" if k == "flagged" else "%"), width=100 * now[k], mid=100 * default[k], low=False,
+                             note=note, ref=f"mặc định: {num(default[k])}" + ("" if k == "flagged" else "%"))) for label, k, note in rows)
+    return _wrap(f'<div style="margin-top:14px">{html}</div><p class="note">Vạch đứng là ngưỡng mặc định {default["t"]:.0%}. '
+                 f'Đo trên {n} lượt đăng ký mà mô hình không học (tập Validation); với sinh viên khác có thể lệch vài phần trăm.</p>')
 
 
 def groups(profile, current):
@@ -165,4 +184,4 @@ def simulation(items, at_risk, watch, high):
 def footer(risk_name, auc, score_name):
     auc = f"{auc:.2f}".replace(".", ",")
     return _wrap(f'<p class="note" style="margin-top:22px;padding-top:14px;border-top:1px solid {LINE}">Kết quả chỉ để gợi ý hỗ trợ, không thay cho đánh giá của giảng viên. '
-                 f"Mô hình nguy cơ: {escape(risk_name)}, ROC-AUC {auc} trên Validation. Mô hình điểm: {escape(score_name)}.</p>")
+                 f"Mô hình nguy cơ: {escape(risk_name)}, ROC-AUC {auc} trên Validation. Mô hình điểm: {escape(score_name)}. Cả hai học từ các khóa 2013–2014, cần huấn luyện lại khi dùng cho khóa mới.</p>")

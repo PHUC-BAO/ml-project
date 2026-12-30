@@ -53,9 +53,24 @@ def build_row(v):
     return pd.DataFrame([r])
 
 
+def net_score(net, X):
+    """Đầu điểm của mạng Multi-task: chỉ lan truyền xuôi, trọng số học ở notebook 07_multitask/01. Giới hạn trong 0–100."""
+    P = net["P"]
+    H = np.maximum(X @ P["W1"] + P["b1"], 0)
+    H = np.maximum(H @ P["W2"] + P["b2"], 0)
+    return np.clip(net["mu"] + net["sd"] * (H @ P["Ws"] + P["bs"])[:, 0], 0, 100)
+
+
+def with_threshold(bundle, watch):
+    """Bản sao của bundle với ngưỡng cảnh báo do người dùng chọn; mô hình và ngưỡng nguy cơ cao giữ nguyên."""
+    assert watch < bundle["high"]
+    return bundle | {"threshold": watch}
+
+
 def predict(bundle, clusters, row):
-    p = float(bundle["risk_model"].predict_proba(bundle["risk_prep"].transform(row))[0, 1])
-    score = float(np.clip(bundle["score_model"].predict(bundle["score_prep"].transform(row))[0], 0, 100))
+    X = bundle["prep"].transform(row)
+    p = float(bundle["risk_model"].predict_proba(X)[0, 1])
+    score = float(net_score(bundle["score_net"], X)[0])
     z = clusters["preprocessor"].transform(row)
     g = int(((z - clusters["centers"]) ** 2).sum(1).argmin())
     level = "Cao" if p >= bundle["high"] else "Cần theo dõi" if p >= bundle["threshold"] else "Thấp"
@@ -103,7 +118,7 @@ def verdict(row, result):
         return ("Sinh viên gần như đã ngưng học, cần liên hệ ngay." if r["days_since_last_active"] >= 28
                 else "Sinh viên đang tụt lại, nên liên hệ trong tuần này.")
     if result["level"] == "Cần theo dõi":
-        return "Có dấu hiệu chững lại, nên hỏi thăm sớm."
+        return "Nguy cơ ở mức cần chú ý, nên hỏi thăm sớm."
     return "Sinh viên đang theo kịp môn học." if r["submit_rate"] == 1 else "Nguy cơ còn thấp, nhưng có bài chưa nộp."
 
 

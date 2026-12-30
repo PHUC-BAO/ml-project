@@ -38,8 +38,15 @@
   },
   {
    "model": "Demo",
+   "criterion": "Chênh điểm lớn nhất giữa demo và mạng trong notebook 07 (Test)",
+   "value": 0.0,
+   "threshold": "<= 1e-9",
+   "passed": true
+  },
+  {
+   "model": "Demo",
    "criterion": "Chênh lớn nhất giữa giao diện và mô hình trên 200 sinh viên Test",
-   "value": 2.842170943040401e-14,
+   "value": 1.4210854715202004e-14,
    "threshold": "<= 1e-9",
    "passed": true
   }

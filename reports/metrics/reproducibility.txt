@@ -1,4 +1,3 @@
 Notebook chạy sạch từ đầu: 14/14
-Thời gian: 8.6 phút
-So với lần chạy trước (8 file kết quả): 0 khác biệt
-File kết quả mới, chưa có lần chạy trước để so: reliability
+Thời gian: 8.9 phút
+So với lần chạy trước (9 file kết quả): 0 khác biệt

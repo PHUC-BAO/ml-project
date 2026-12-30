@@ -6,7 +6,7 @@ import pytest
 
 from src.config import MODELS, PROCESSED, ROOT
 from src import demo_ui as ui
-from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, predict, scenarios, validate, verdict, what_if
+from src.demo import CLICK_COLS, PRESETS, advise, build_row, compare, load_bundle, net_score, predict, scenarios, validate, verdict, what_if, with_threshold
 from src.preprocess import FEATURES, load_features
 
 pytestmark = pytest.mark.skipif(not (MODELS / "demo.joblib").exists(), reason="Chưa chạy notebook 06")
@@ -49,6 +49,41 @@ def test_active_student_safer_than_inactive(models):
     assert good["risk"] < 0.3 < 0.8 < bad["risk"]
     assert good["level"] == "Thấp" and bad["level"] == "Cao"
     assert bad["group_id"] == 0 and 0 <= bad["score"] <= 100
+
+
+def test_net_score_by_hand():
+    """Mạng 1 đầu vào, mỗi lớp 1 nơ-ron: điểm = 50 + 10·(3·relu(2·relu(x) + 1) − 2), giới hạn trong 0–100."""
+    P = {"W1": [[1.0]], "b1": [0.0], "W2": [[2.0]], "b2": [1.0], "Ws": [[3.0]], "bs": [-2.0]}
+    net = {"P": {k: np.array(v) for k, v in P.items()}, "mu": 50.0, "sd": 10.0}
+    assert net_score(net, np.array([[-5.0], [0.0], [0.5], [9.0]])).tolist() == [60.0, 60.0, 90.0, 100.0]
+
+
+def test_score_follows_grades(models):
+    assert models[0]["score_name"] == "Multi-task"
+    got = [predict(*models, build_row(student(early_score_mean=m, early_score_min=m - 5)))["score"] for m in (45.0, 60.0, 75.0, 90.0)]
+    assert got == sorted(got) and got[-1] - got[0] > 10
+
+
+def test_threshold_options(models):
+    """Hạ ngưỡng thì cảnh báo nhiều hơn và bắt được nhiều hơn; ngưỡng mặc định nằm trong danh sách và cho F1 cao nhất."""
+    b, opt = models[0], models[0]["options"]
+    t, flagged, recall = ([o[k] for o in opt] for k in ("t", "flagged", "recall"))
+    assert t == sorted(t) and t[-1] < b["high"] and b["threshold"] in t
+    assert flagged == sorted(flagged, reverse=True) and recall == sorted(recall, reverse=True)
+    assert all(0 < o[k] < 1 for o in opt for k in ("flagged", "precision", "recall"))
+
+
+def test_threshold_changes_level_not_risk(models):
+    b, c = models
+    rows = [build_row(student(**k)) for k in ({}, WEAK, INACTIVE, {"n_submitted": 2.0}, {"early_score_mean": 55.0, "early_score_min": 45.0})]
+    for row in rows:
+        base = predict(b, c, row)
+        for t in (0.2, 0.36, 0.54):
+            new = predict(with_threshold(b, t), c, row)
+            assert (new["risk"], new["score"], new["group"]) == (base["risk"], base["score"], base["group"])
+            assert new["at_risk"] == (base["risk"] >= t) and (new["level"] == "Thấp") == (base["risk"] < t)
+            assert (new["level"] == "Cao") == (base["level"] == "Cao")
+    assert b["threshold"] == load_bundle()[0]["threshold"]  # bản gốc không bị sửa
 
 
 @pytest.mark.parametrize("change,n", [({}, 0), (INACTIVE, 0), ({"clicks_last_28d": 1e4}, 2), ({"active_days": 0.0}, 1),
@@ -143,8 +178,8 @@ def shown_risk(at):
 def test_app_runs_and_presets_change_result():
     at = run_app()
     assert not at.exception and not at.error
-    assert [t.label for t in at.tabs] == ["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên"]
-    for part in ("Điểm dự đoán", "Khác sinh viên đạt môn ở đâu?", "Nhóm tương tác", "Nên làm gì?", "Nếu cải thiện thì sao?", "không thay cho đánh giá của giảng viên"):
+    assert [t.label for t in at.tabs] == ["So sánh", "Nên làm gì", "Nếu thay đổi", "Thông tin sinh viên", "Ngưỡng cảnh báo"]
+    for part in ("Điểm dự đoán", "Khác sinh viên đạt môn ở đâu?", "Nhóm tương tác", "Nên làm gì?", "Nếu cải thiện thì sao?", "Cảnh báo từ mức nào?", "Mô hình điểm: Multi-task", "không thay cho đánh giá của giảng viên"):
         assert part in html(at), part
     risks = {}
     for name in ("Học đều", "Gần như ngưng học"):
@@ -163,6 +198,18 @@ def test_app_edit_updates_result_and_clears_preset():
     assert at.session_state["preset"] == "Đang chững lại"
     at.number_input(key="n_submitted").set_value(3).run()
     assert not at.exception and shown_risk(at) < before and at.session_state["preset"] is None
+
+
+def test_app_threshold(models):
+    """Đổi ngưỡng: đồng hồ, phần mô phỏng và số liệu được-mất đổi theo; xác suất và hồ sơ mẫu giữ nguyên."""
+    at = run_app()
+    before = shown_risk(at)
+    assert "theo dõi từ 48%" in html(at)
+    at.select_slider(key="watch").set_value(36).run()
+    now = next(o for o in models[0]["options"] if o["t"] == 0.36)
+    assert not at.exception and shown_risk(at) == before and at.session_state["preset"] == "Đang chững lại"
+    for part in ("theo dõi từ 36%", "Bên trái vạch đứng (36%)", f"Bỏ sót {100 - round(100 * now['recall'])} trong 100", "ngưỡng mặc định 48%"):
+        assert part in html(at), part
 
 
 def test_app_reports_inconsistent_input():

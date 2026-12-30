@@ -17,8 +17,8 @@ Mô hình được chọn theo Validation; số dưới đây đo trên Test. B�
 
 | Bài toán | Mô hình được chọn | Kết quả trên Test | Baseline |
 |---|---|---|---|
-| Điểm các bài còn lại (0–100) | Multi-task | RMSE 12,23; R² 0,50 | RMSE 17,31; R² 0,00 |
-| Điểm, mô hình đơn giản (đang dùng trong demo) | Linear Regression (Cách 2) | RMSE 13,17; MAE 10,08; R² 0,42 | như trên |
+| Điểm các bài còn lại (0–100) | Multi-task | RMSE 12,23; MAE 8,92; R² 0,50 | RMSE 17,31; R² 0,00 |
+| Điểm, mô hình đơn giản để so sánh | Linear Regression (Cách 2) | RMSE 13,17; MAE 10,08; R² 0,42 | như trên |
 | Nguy cơ rớt/bỏ học | Random Forest (Cách 1) | F1 macro 0,769; accuracy 0,790; ROC-AUC 0,848 | F1 macro 0,377; accuracy 0,604 |
 | 4 mức kết quả | Random Forest (Cách 1) | F1 macro 0,489; accuracy 0,544; ROC-AUC 0,794 | F1 macro 0,163; accuracy 0,485 |
 | Nhóm tương tác | K-Means++ (K = 3) | Silhouette 0,298; inertia 3171 | Silhouette -0,007; inertia 7738 |
@@ -48,9 +48,9 @@ Một mạng nơ-ron nhỏ có hai đầu ra, trả lời cùng lúc hai câu h�
 
 - **Không thấy rò rỉ dữ liệu**: không sinh viên nào nằm ở hai tập, học trên nhãn xáo trộn thì mô hình về mức đoán mò.
 - **Xác suất trong demo khớp thực tế**: lệch trung bình khoảng 1 điểm %.
-- **Sang năm học mới**: F1 giảm khoảng 0,02, RMSE tăng khoảng 0,9 điểm.
+- **Sang năm học mới** (môn đã biết): F1 giảm khoảng 0,015; RMSE điểm của Multi-task tăng khoảng 1,9 và chỉ còn ngang Linear Regression. Cần huấn luyện lại sau mỗi khóa.
 - **Sang môn chưa từng học**: cảnh báo nguy cơ vẫn dùng được, dự đoán điểm thì không tin cậy.
-- **Bỏ sót 37% số lượt rớt/bỏ học** ở ngưỡng mặc định; đến ngày 90 nhóm này trông gần giống nhóm đạt.
+- **Bỏ sót 37% số lượt rớt/bỏ học** ở ngưỡng mặc định (đổi được trong demo); đến ngày 90 nhóm này trông gần giống nhóm đạt.
 
 ## Cài đặt
 
@@ -80,12 +80,15 @@ Mô hình cho demo đã có sẵn trong `models/`, nên có thể mở demo ngay
 
 ![Giao diện demo](app/preview.png)
 
-Cột trái luôn hiện xác suất nguy cơ, kết luận và điểm dự đoán; phần chi tiết chia thành bốn tab:
+Cột trái luôn hiện xác suất nguy cơ, kết luận và điểm dự đoán; phần chi tiết chia thành năm tab:
 
 - **So sánh**: sinh viên khác nhóm đạt cùng môn ở đâu, thuộc nhóm tương tác nào.
 - **Nên làm gì**: đề xuất hỗ trợ theo mức ưu tiên.
 - **Nếu thay đổi**: mô hình chấm lại hồ sơ khi giả sử sinh viên nộp đủ bài, học lại hoặc nâng điểm. Đây là ước tính theo tương quan, không phải tác động nhân quả.
 - **Thông tin sinh viên**: các ô nhập; sửa số nào kết quả đổi theo ngay. Ba hồ sơ mẫu là do người viết đặt ra, không phải sinh viên có thật.
+- **Ngưỡng cảnh báo**: chọn cảnh báo từ xác suất bao nhiêu; hiện ngay số sinh viên phải liên hệ, tỉ lệ cảnh báo đúng và tỉ lệ bắt được.
+
+Nguy cơ do Random Forest dự đoán, điểm do Multi-task dự đoán. Demo chỉ dùng trọng số đã học nên không cần PyTorch khi chạy.
 
 ## Thứ tự notebook
 
