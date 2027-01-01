@@ -1,10 +1,10 @@
 """Chia tập, tiền xử lý bảng (chỉ học tham số từ Train) và nạp dữ liệu đã xử lý."""
-import joblib
+
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 
-from .config import CLICK_TYPES, PROCESSED, RESULT_ORDER, SEED
+from .config import CLICK_TYPES, SEED
 
 NUMERIC = ["num_of_prev_attempts", "studied_credits", "date_registration", "module_presentation_length",
            "total_clicks", *[f"clicks_{k}" for k in CLICK_TYPES], "clicks_other", "active_days",
@@ -36,16 +36,6 @@ def split_groups(y, groups, seed=SEED):
         part[idx] = "test" if i < 3 else "val" if i < 6 else "train"
     return part
 
-
-def cv_splits(y, groups, n_splits=5, seed=SEED):
-    """5-fold trên Train, giữ nguyên nhóm sinh viên. y liên tục được chia 10 khoảng để phân tầng."""
-    y = np.asarray(y)
-    if y.dtype.kind == "f":
-        y = pd.qcut(y, 10, labels=False, duplicates="drop")
-    return list(StratifiedGroupKFold(n_splits, shuffle=True, random_state=seed).split(np.zeros(len(y)), y, groups))
-
-
-# --- Tiền xử lý ----------------------------------------------------------------------------------
 
 class TabularPreprocessor:
     """Điền thiếu -> log1p -> cắt ngưỡng IQR -> mã hóa -> Min-Max. Mọi tham số chỉ học trong fit()."""
@@ -117,50 +107,3 @@ class TabularPreprocessor:
 
     def fit_transform(self, df):
         return self.fit(df).transform(df)
-
-
-# --- Nạp dữ liệu đã xử lý ------------------------------------------------------------------------
-
-def target(df, task):
-    if task == "regression":
-        return df["score_after"].to_numpy(float)
-    if task == "binary":
-        return df["at_risk"].to_numpy(int)
-    return df["final_result"].map({r: i for i, r in enumerate(RESULT_ORDER)}).to_numpy(int)
-
-
-def load_features():
-    """Bảng đặc trưng thô (chưa chuẩn hóa) kèm cột split, do notebook EDA ghi ra."""
-    return pd.read_pickle(PROCESSED / "features.pkl")
-
-
-def load_task(task, with_test=False):
-    """Trả về dict X/y theo tập. Test chỉ được nạp khi yêu cầu rõ ràng (ô đánh giá cuối notebook)."""
-    d = joblib.load(PROCESSED / f"{task}.joblib")
-    out = {k: d[k] for k in ("X_train", "y_train", "X_val", "y_val", "names", "folds")}
-    if with_test:
-        out.update(X_test=d["X_test"], y_test=d["y_test"])
-    return out
-
-
-class JointData:
-    """Dữ liệu cho mạng Multi-task: bảng X, nhãn nguy cơ y và điểm s (NaN = sinh viên không có nhãn điểm).
-
-    X, y và 5-fold lấy từ binary.joblib nên trùng từng dòng với các mô hình phân loại nhị phân; s lấy từ bảng đặc trưng.
-    """
-
-    def __init__(self):
-        self.table, df = joblib.load(PROCESSED / "binary.joblib"), load_features()
-        self.names = self.table["names"]
-        self.s = {p: df.loc[df.split == p, "score_after"].to_numpy(float) for p in ("train", "val", "test")}
-        tr = df[df.split == "train"]
-        self.index = cv_splits(tr.final_result.to_numpy(), tr.id_student.to_numpy())  # cùng cách chia với binary.joblib
-
-    def split(self, part):
-        """(X, y, s) của "train", "val" hoặc "test"."""
-        return self.table[f"X_{part}"], self.table[f"y_{part}"], self.s[part]
-
-    def folds(self):
-        s = self.s["train"]
-        for (a, b), (Xa, ya, Xb, yb) in zip(self.index, self.table["folds"]):
-            yield Xa, ya, s[a], Xb, yb, s[b]

@@ -1,11 +1,12 @@
 """Logic của ứng dụng demo: dựng dòng đặc trưng, dự đoán, đề xuất hỗ trợ. Không phụ thuộc Streamlit."""
 import math
 
-import joblib
+from .bundle import load_bundle
+from .learning import linear_predict, tree_predict
 import numpy as np
 import pandas as pd
 
-from .config import CLICK_TYPES, CUTOFF, MODELS
+from .config import CLICK_TYPES, CUTOFF
 
 CLICK_COLS = [f"clicks_{k}" for k in CLICK_TYPES] + ["clicks_other"]
 
@@ -49,10 +50,6 @@ ROLES = {
     "Trao đổi trực tiếp": ("👩‍🏫 Cố vấn học tập", (ADVISOR,)),
     "Duy trì nhịp học hiện tại": ("✅ Ổn định", (ADVISOR, STUDENT)),
 }
-
-
-def load_bundle():
-    return joblib.load(MODELS / "demo.joblib"), joblib.load(MODELS / "clusters.joblib")
 
 
 def from_form(state):
@@ -99,14 +96,6 @@ def build_row(v):
     return pd.DataFrame([r])
 
 
-def net_score(net, X):
-    """Đầu điểm của mạng Multi-task: chỉ lan truyền xuôi, trọng số học ở notebook 07_multitask/01. Giới hạn trong 0–100."""
-    P = net["P"]
-    H = np.maximum(X @ P["W1"] + P["b1"], 0)
-    H = np.maximum(H @ P["W2"] + P["b2"], 0)
-    return np.clip(net["mu"] + net["sd"] * (H @ P["Ws"] + P["bs"])[:, 0], 0, 100)
-
-
 def with_threshold(bundle, watch):
     """Bản sao của bundle với ngưỡng cảnh báo do người dùng chọn; mô hình và ngưỡng nguy cơ cao giữ nguyên."""
     assert watch < bundle["high"]
@@ -115,8 +104,9 @@ def with_threshold(bundle, watch):
 
 def predict(bundle, clusters, row):
     X = bundle["prep"].transform(row)
-    p = float(bundle["risk_model"].predict_proba(X)[0, 1])
-    score = float(net_score(bundle["score_net"], X)[0])
+    p = float(tree_predict(bundle["tree"], X)[0])
+    linear = bundle["linear"]
+    score = float(linear_predict(linear["weights"], X[:, linear["cols"]])[0])
     z = clusters["preprocessor"].transform(row)
     g = int(((z - clusters["centers"]) ** 2).sum(1).argmin())
     level = "Cao" if p >= bundle["high"] else "Cần theo dõi" if p >= bundle["threshold"] else "Thấp"

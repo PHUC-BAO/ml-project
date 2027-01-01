@@ -7,7 +7,9 @@ from pathlib import Path
 
 import streamlit as st
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.student_view import show_test
 from src import demo_ui as ui  # noqa: E402
 from src.demo import (ADVISOR, CLICK_COLS, FIELDS, LIMITS, PRESETS, ROLES, STUDENT, UNKNOWN, advise, build_row, compare, from_form,  # noqa: E402
                       load_bundle, note, per_hundred, predict, validate, verdict, what_if, with_threshold)
@@ -17,14 +19,21 @@ st.set_page_config(page_title="Cảnh báo sớm kết quả học tập", page_
 
 
 @st.cache_resource
-def bundle():
+def bundle(version):
     return load_bundle()
 
 
 try:
-    B, C = bundle()
+    from src.config import MODELS, PROCESSED
+    files = list(MODELS.glob("*.joblib")) + list(PROCESSED.glob("*"))
+    B, C = bundle(tuple((f.name, f.stat().st_mtime_ns) for f in files))
 except FileNotFoundError:
     st.error("Chưa có mô hình. Hãy chạy `python scripts/run_notebooks.py` trước.")
+    st.stop()
+
+mode = st.radio("Nguồn dữ liệu", ["Hồ sơ mẫu / Nhập tay", "Sinh viên tập Test"], horizontal=True)
+if mode == "Sinh viên tập Test":
+    show_test(B, C)
     st.stop()
 
 CLICK_VI = {"clicks_oucontent": "Nội dung bài học", "clicks_forumng": "Diễn đàn", "clicks_homepage": "Trang chủ môn học",
@@ -204,7 +213,7 @@ with left, st.container(key="forecast", gap="small"):
         absent = "chưa truy cập" if row["total_clicks"].item() == 0 else f"{S.days_since_last_active} ngày"
         chips = [("Bài nộp", f"{S.n_submitted + S.n_banked}/{S.n_due}"), ("Điểm TB", f"{S.early_score_mean}" if S.n_submitted else "–"),
                  ("Ngày học", f"{S.active_days} ngày"), ("Vắng mặt", absent)]
-        score_note = f"Sai số khoảng ±{B['score_mae']:.0f} điểm" if S.n_submitted else "Chưa có bài chấm, độ tin cậy thấp"
+        score_note = f"MAE Validation ≈ {B['score_mae']:.0f} điểm" if S.n_submitted else "Chưa có bài chấm, độ tin cậy thấp"
         st.html(ui.result(out, verdict(row, out), score_note, C["profile"]["ty_le_nguy_co"][out["group"]], chips, M["threshold"], M["high"]))
     with st.container(key="shortcuts", horizontal=True, gap="small"):
         st.button("🎯 Việc cần làm →", key="go_advice", on_click=go, args=(TABS[1],), width="stretch")

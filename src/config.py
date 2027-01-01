@@ -9,7 +9,7 @@ METRICS = ROOT / "reports" / "metrics"
 MODELS = ROOT / "models"
 
 SEED = 42
-CUTOFF = 90  # chỉ dùng thông tin biết được đến hết ngày thứ 90 của khóa học (xem DECISIONS.md)
+CUTOFF = 90  # chỉ dùng thông tin biết được đến hết ngày thứ 90 của khóa học
 
 KEY = ["code_module", "code_presentation", "id_student"]
 RESULT_ORDER = ["Withdrawn", "Fail", "Pass", "Distinction"]
