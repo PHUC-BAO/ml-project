@@ -274,7 +274,10 @@ def test_app_apply_scenario(models):
         at.button(key=f"apply_{i}").click().run()
         assert not at.exception and shown_risk(at) == round(100 * q["risk"]) and "Đã tùy chỉnh" in html(at)
         at.button(key="reset").click().run()
-    assert all(part in html(at) for part in ("−15%", "−13%", "−54%"))
+    for q in items[1:]:
+        delta = round(100 * q["risk"]) - round(100 * items[0]["risk"])
+        tag = f"{delta:+d}%".replace("-", "−") if delta else "0%"
+        assert f">{tag}</span>" in html(at)
 
 
 def test_app_role_filter_and_plan():
@@ -306,29 +309,52 @@ def test_app_threshold(models):
     """Đổi ngưỡng: đồng hồ, phần mô phỏng và số liệu được-mất đổi theo; xác suất và hồ sơ mẫu giữ nguyên."""
     at = run_app()
     before = shown_risk(at)
-    assert "Theo dõi từ 48%" in html(at) and selected(at, "quick_") == ["48"]
+    default = round(models[0]["threshold"] * 100)
+    assert f"Theo dõi từ {default}%" in html(at) and selected(at, "quick_") == [str(default)]
 
     def check(watch):
         now = next(o for o in models[0]["options"] if round(100 * o["t"]) == watch)
         assert not at.exception and shown_risk(at) == before and selected(at, "preset_") == ["Đang chững lại"] and at.session_state["watch"] == watch
         hit, false, miss, safe = per_hundred(now)
-        for part in (f"Ngưỡng theo dõi: {watch}%", f"Theo dõi từ {watch}%", f"Bên trái vạch đứng ({watch}%)", f"Bỏ sót {100 - round(100 * now['recall'])} trong 100", "ngưỡng mặc định 48%",
+        for part in (f"Ngưỡng theo dõi: {watch}%", f"Theo dõi từ {watch}%", f"Bên trái vạch đứng ({watch}%)", f"Bỏ sót {100 - round(100 * now['recall'])} trong 100", f"ngưỡng mặc định {default}%",
                      f"báo đúng {hit}, báo nhầm {false}, bỏ sót {miss}, an toàn {safe}"):
             assert part in html(at), part
 
     at.select_slider(key="watch").set_value(36).run()
     check(36)
-    for t in (30, 54, 48):
+    for t in (30, 54, default):
         at.button(key=f"quick_{t}").click().run()
         check(t)
         assert selected(at, "quick_") == [str(t)]
 
 
-def test_app_reports_inconsistent_input():
+def test_app_reports_inconsistent_input(models):
     at = run_app()
     at.session_state["clicks_last_28d"] = 9999
     at.run()
     assert not at.exception and at.error
     assert "Xác suất rớt hoặc bỏ học" not in html(at) and "Điểm dự đoán" not in html(at)
     at.button(key="reset").click().run()
-    assert not at.exception and not at.error and shown_risk(at) == 86
+    assert not at.exception and not at.error and shown_risk(at) == round(100 * predict(*models, build_row(from_form(PRESETS["Đang chững lại"])))["risk"])
+
+
+@pytest.mark.skipif(not (PROCESSED / "features.pkl").exists(), reason="Chưa chạy EDA")
+def test_real_test_student(models):
+    at = run_app()
+    at.radio(key="source").set_value("Sinh viên tập Test").run()
+    test = load_features().query("split == 'test'")
+    assert len(at.selectbox[0].options) == len(test)
+    for missing in (False, True):
+        i = int(np.flatnonzero(test.score_after.isna() == missing)[0])
+        at.selectbox[0].select_index(i).run()
+        assert not at.exception and len(at.metric) == 4
+        at.button[0].click().run()
+        assert not at.exception and len(at.metric) == 7
+        out = predict(*models, test.iloc[[i]][FEATURES])
+        assert at.metric[4].value == f"{out['score']:.1f}/100"
+        assert at.metric[5].value == percent(out["risk"])
+        assert at.metric[6].value == out["group"]
+        assert bool(at.info) == missing
+        assert bool(at.success) == (out["at_risk"] == bool(test.iloc[i].at_risk))
+    at.radio(key="source").set_value("Hồ sơ mẫu / Nhập tay").run()
+    assert not at.exception and not at.error

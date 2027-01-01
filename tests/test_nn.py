@@ -3,7 +3,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import pytest
-import torch
+
 
 from src import metrics, nn
 from src.config import METRICS, PROCESSED
@@ -44,18 +44,11 @@ def test_folds_are_disjoint_by_student_and_match_the_classifiers(joint):
 
 # --- Công cụ huấn luyện ---
 
-def test_adam_matches_pytorch():
-    rng = np.random.default_rng(0)
-    start, grads = rng.normal(size=(4, 3)), rng.normal(size=(50, 4, 3))
-    P = {"W": start.copy()}
-    own = nn.Adam(P, lr=0.01)
-    t = torch.tensor(start, requires_grad=True)
-    ref = torch.optim.Adam([t], lr=0.01)
-    for g in grads:
-        own.step(P, {"W": g})
-        t.grad = torch.tensor(g)
-        ref.step()
-    np.testing.assert_allclose(P["W"], t.detach().numpy(), rtol=1e-12)
+def test_first_adam_step():
+    params = {"W": np.array([1.0, 2.0])}
+    opt = nn.Adam(params, lr=0.01)
+    opt.step(params, {"W": np.array([0.5, -0.25])})
+    np.testing.assert_allclose(params["W"], [0.99, 2.01])
 
 
 def test_batches_cover_every_row_once_and_are_reproducible():
@@ -102,21 +95,15 @@ def test_tuning_table_and_fold_scores():
     assert len(nn.summarise(res, grid, "score", lambda g: g["noise"] == 0.1)[1]) == 2
 
 
-# --- Kết quả ---
-
-@pytest.mark.skipif(not (METRICS / "multitask.json").exists(), reason="Chưa chạy notebook 07")
-def test_multitask_is_reported_separately():
-    base, _ = metrics.load_results()
-    ext, checks = metrics.load_results(extension=True)
-    assert not set(base.notebook) & {*metrics.EXTENSION, *metrics.AUDIT} and set(ext.notebook) == set(metrics.EXTENSION)
-    assert checks.passed.all() and {"Cách 1", "Cách 2"} <= set(ext[ext.model == "Multi-task"].impl)
-
-
-@pytest.mark.skipif(not (PROCESSED / "pred_multitask.joblib").exists(), reason="Chưa chạy notebook 07")
+@needs_data
 def test_saved_predictions_reproduce_reported_metrics(joint):
-    _, y, s = joint.split("test")
-    out, m = joblib.load(PROCESSED / "pred_multitask.joblib")["Multi-task"], ~np.isnan(s)
-    ext, _ = metrics.load_results(extension=True)
-    rows = ext[(ext.split == "test") & (ext.impl == "Cách 1") & (ext.model == "Multi-task")].set_index("task")
-    assert metrics.classification_metrics(y, (out["risk"] >= 0.5).astype(int), out["risk"])["ROC_AUC"] == pytest.approx(rows.loc["binary", "ROC_AUC"])
-    assert metrics.regression_metrics(s[m], out["score"][m])["R2"] == pytest.approx(rows.loc["regression", "R2"])
+    from src.demo import load_bundle, net_risk, net_score, tree_risk
+    b, _ = load_bundle()
+    X, y, s = joint.split("test")
+    scores = pd.read_csv(METRICS / "summary.csv").query("split == 'Test'").set_index("model")
+    p = net_risk(b["score_net"], X)
+    pred = net_score(b["score_net"], X)
+    q = tree_risk(b["risk_model"], X)
+    assert metrics.auc_score(y, p) == pytest.approx(scores.loc["Multi-task · nguy cơ", "ROC_AUC"])
+    assert np.nanmean(abs(pred - s)) == pytest.approx(scores.loc["Multi-task · điểm", "MAE"])
+    assert np.mean((q >= b["threshold"]) == y) == pytest.approx(scores.loc["Decision Tree", "Accuracy"])

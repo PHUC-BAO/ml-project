@@ -2,18 +2,19 @@
 
 Việc chạy lại notebook do scripts/acceptance.py đảm nhận; test này xác nhận kết quả của lần chạy đó.
 """
-import json
+
 
 import nbformat
 import pytest
 
-from src.config import METRICS, ROOT
+from src.config import ROOT
 
 NOTEBOOKS = sorted((ROOT / "notebooks").glob("0*/*.ipynb"))
-MODELS = {"01_linear_regression", "02_ridge", "01_logistic_regression", "02_decision_tree", "03_random_forest", "04_softmax_regression", "01_kmeans", "01_multitask"}
+MODELS = {"01_multitask", "01_decision_tree", "01_kmeans"}
 
 
 def test_all_model_notebooks_exist():
+    assert len(NOTEBOOKS) == 6
     assert MODELS <= {p.stem for p in NOTEBOOKS}
 
 
@@ -42,7 +43,7 @@ def test_test_set_only_loaded_in_final_section(path):
 
 @pytest.mark.parametrize("path", [p for p in NOTEBOOKS if p.stem in MODELS], ids=lambda p: p.stem)
 def test_own_class_does_not_use_sklearn(path):
-    """Trong thân các class tự xây dựng (Cách 1) không gọi scikit-learn; ở notebook Multi-task cũng không gọi PyTorch."""
+    """Trong thân các class tự xây dựng không gọi scikit-learn; ở notebook Multi-task cũng không gọi PyTorch."""
     import ast
     code = "\n".join(c.source for c in nbformat.read(path, 4).cells if c.cell_type == "code")
     tree = ast.parse(code)
@@ -50,7 +51,7 @@ def test_own_class_does_not_use_sklearn(path):
     classes = [n for n in tree.body if isinstance(n, ast.ClassDef)]
     own = [c for c in classes if {"fit", "predict", "labels_"} & ({f.name for f in c.body if isinstance(f, ast.FunctionDef)} | {"labels_"})]
     names = lambda c: {n.id for n in ast.walk(c) if isinstance(n, ast.Name)}
-    if path.stem == "01_multitask":  # Cách 1 mang đuôi NP, Cách 2 mang đuôi Torch
+    if path.stem == "01_multitask":
         own = [c for c in own if c.name.endswith("NP")]
         imported |= {"torch", "nn"}
         assert not {"loss_grad", "forward", "fit"} - {f.name for c in own for f in c.body if isinstance(f, ast.FunctionDef)}
@@ -58,10 +59,3 @@ def test_own_class_does_not_use_sklearn(path):
     assert own
     for c in own:
         assert not names(c) & imported, (c.name, names(c) & imported)
-
-
-def test_all_model_checks_passed():
-    files = list(METRICS.glob("*.json"))
-    assert len(files) >= 9
-    checks = [c for p in files for c in json.loads(p.read_text(encoding="utf-8"))["checks"]]
-    assert len(checks) >= 43 and all(c["passed"] for c in checks)

@@ -99,11 +99,34 @@ def build_row(v):
     return pd.DataFrame([r])
 
 
-def net_score(net, X):
-    """Đầu điểm của mạng Multi-task: chỉ lan truyền xuôi, trọng số học ở notebook 07_multitask/01. Giới hạn trong 0–100."""
+def tree_risk(tree, X):
+    """Đi từ nút gốc đến lá theo các mốc đã học ở notebook 04."""
+    feature, cut, left, right, prob = tree["arr"]
+    node = np.zeros(len(X), dtype=int)
+    while (feature[node] >= 0).any():
+        rows = np.flatnonzero(feature[node] >= 0)
+        parent = node[rows]
+        go_left = X[rows, feature[parent]] <= cut[parent]
+        node[rows] = np.where(go_left, left[parent], right[parent])
+    return prob[node, 1]
+
+
+def hidden(net, X):
     P = net["P"]
     H = np.maximum(X @ P["W1"] + P["b1"], 0)
-    H = np.maximum(H @ P["W2"] + P["b2"], 0)
+    return np.maximum(H @ P["W2"] + P["b2"], 0)
+
+
+def net_risk(net, X):
+    P = net["P"]
+    z = (hidden(net, X) @ P["Wr"] + P["br"])[:, 0]
+    return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+
+
+def net_score(net, X):
+    """Đầu điểm của mạng Multi-task học ở notebook 03."""
+    P = net["P"]
+    H = hidden(net, X)
     return np.clip(net["mu"] + net["sd"] * (H @ P["Ws"] + P["bs"])[:, 0], 0, 100)
 
 
@@ -115,7 +138,7 @@ def with_threshold(bundle, watch):
 
 def predict(bundle, clusters, row):
     X = bundle["prep"].transform(row)
-    p = float(bundle["risk_model"].predict_proba(X)[0, 1])
+    p = float(tree_risk(bundle["risk_model"], X)[0])
     score = float(net_score(bundle["score_net"], X)[0])
     z = clusters["preprocessor"].transform(row)
     g = int(((z - clusters["centers"]) ** 2).sum(1).argmin())

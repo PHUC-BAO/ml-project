@@ -63,7 +63,7 @@ class Recorder:
         return values
 
     def check(self, model, criterion, value, threshold, passed):
-        """Ghi kết quả đối chiếu Cách 1 và Cách 2, rồi assert."""
+        """Ghi kết quả kiểm tra và dừng nếu không đạt."""
         self.checks.append({"model": model, "criterion": criterion, "value": float(value),
                             "threshold": threshold, "passed": bool(passed)})
         print(f"[{'ĐẠT' if passed else 'HỎNG'}] {model} – {criterion}: {value:.6g} (ngưỡng {threshold})")
@@ -78,34 +78,6 @@ class Recorder:
         text = json.dumps({"results": self.rows, "checks": self.checks}, ensure_ascii=False, indent=1, default=float)
         (METRICS / f"{self.name}.json").write_text(text, encoding="utf-8")
         print("Đã ghi", f"reports/metrics/{self.name}.json")
-
-
-def scores_of(model, X):
-    """Điểm dùng cho ROC-AUC: xác suất nếu có, ngược lại là khoảng cách có dấu tới biên."""
-    return model.predict_proba(X) if hasattr(model, "predict_proba") else model.decision_function(X)
-
-
-def record_classifiers(rec, task, name, runs, sets, params):
-    """runs: [(cách, model, thời gian fit, thời gian predict)]; sets: [(tên tập, X, y)]."""
-    for impl, m, tf, tp in runs:
-        for split, X, y in sets:
-            rec.add(task, name, impl, split, classification_metrics(y, m.predict(X), scores_of(m, X)), params, tf, tp)
-
-
-EXTENSION = ("multitask",)  # notebook 07: báo cáo riêng, không trộn vào bảng các mô hình trước
-AUDIT = ("reliability",)  # notebook 06/03: chỉ có phép kiểm tra, không có kết quả mô hình
-
-
-def load_results(extension=False):
-    """extension=True: chỉ đọc kết quả của Multi-task."""
-    rows, checks = [], []
-    for p in sorted(METRICS.glob("*.json")):
-        if p.stem in AUDIT or (p.stem in EXTENSION) != extension:
-            continue
-        d = json.loads(p.read_text(encoding="utf-8"))
-        rows += [{"notebook": p.stem, **r} for r in d["results"]]
-        checks += [{"notebook": p.stem, **c} for c in d["checks"]]
-    return pd.DataFrame(rows), pd.DataFrame(checks)
 
 
 def relative_gradient_error(loss, theta, grad, eps=1e-6):

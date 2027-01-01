@@ -50,9 +50,8 @@ def test_split_is_reproducible(feats):
 
 
 @needs_data
-@pytest.mark.parametrize("task", ["binary", "multiclass", "regression"])
-def test_processed_matrices_clean_and_scaled(task):
-    d = load_task(task, with_test=True)
+def test_processed_matrices_clean_and_scaled():
+    d = load_task("binary", with_test=True)
     for p in ("train", "val", "test"):
         assert np.isfinite(d[f"X_{p}"]).all() and np.isfinite(d[f"y_{p}"]).all()
         assert d[f"X_{p}"].shape == (len(d[f"y_{p}"]), len(d["names"]))
@@ -61,14 +60,24 @@ def test_processed_matrices_clean_and_scaled(task):
 
 
 @needs_data
-@pytest.mark.parametrize("task", ["binary", "regression"])
-def test_saved_data_equals_preprocessor_fit_on_train_only(feats, task):
-    df = feats[feats.score_after.notna()] if task == "regression" else feats
+def test_saved_data_equals_preprocessor_fit_on_train_only(feats):
+    df = feats
     pre = TabularPreprocessor().fit(df[df.split == "train"])
-    d = load_task(task, with_test=True)
+    d = load_task("binary", with_test=True)
     for p in ("train", "val", "test"):
         np.testing.assert_allclose(pre.transform(df[df.split == p]), d[f"X_{p}"])
-        np.testing.assert_array_equal(target(df[df.split == p], task), d[f"y_{p}"])
+        np.testing.assert_array_equal(target(df[df.split == p], "binary"), d[f"y_{p}"])
+
+
+@needs_data
+def test_clusters_use_train_only(feats):
+    import joblib
+    from src.preprocess import CLUSTER_FEATURES
+    train = feats[feats.split == "train"]
+    prep = TabularPreprocessor(numeric=CLUSTER_FEATURES, nominal=[], ordinal={})
+    saved = joblib.load(PROCESSED / "cluster.joblib")
+    np.testing.assert_allclose(saved["X"], prep.fit_transform(train))
+    assert len(saved["raw"]) == len(train)
 
 
 @needs_data
@@ -156,4 +165,3 @@ def test_target_encoding():
 
 def test_no_target_in_features():
     assert not {"final_result", "at_risk", "score_after", "date_unregistration", "id_student"} & set(FEATURES)
-
