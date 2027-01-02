@@ -37,7 +37,7 @@ class Adam:
 
 
 def epoch_batches(n, batch, epochs, seed=SEED):
-    """Sinh thứ tự lô cho từng epoch. Hai cách dùng chung hàm này nên thấy dữ liệu theo cùng một thứ tự."""
+    """Xáo trộn các dòng ở mỗi epoch rồi chia thành lô. Cùng seed sẽ cho cùng thứ tự."""
     rng = np.random.default_rng(seed)
     for _ in range(epochs):
         order = rng.permutation(n)

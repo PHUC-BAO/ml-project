@@ -344,17 +344,57 @@ def test_real_test_student(models):
     at.radio(key="source").set_value("Sinh viên tập Test").run()
     test = load_features().query("split == 'test'")
     assert len(at.selectbox[0].options) == len(test)
+    assert ui.thousands(len(test)) in at.caption[0].value
     for missing in (False, True):
         i = int(np.flatnonzero(test.score_after.isna() == missing)[0])
         at.selectbox[0].select_index(i).run()
         assert not at.exception and len(at.metric) == 4
         at.button[0].click().run()
         assert not at.exception and len(at.metric) == 7
+        assert ui.CSS in html(at) and html(at).count('class="bar"') == 4
         out = predict(*models, test.iloc[[i]][FEATURES])
         assert at.metric[4].value == f"{out['score']:.1f}/100"
         assert at.metric[5].value == percent(out["risk"])
         assert at.metric[6].value == out["group"]
         assert bool(at.info) == missing
         assert bool(at.success) == (out["at_risk"] == bool(test.iloc[i].at_risk))
+    # Quay lại hồ sơ vừa dự đoán sau khi chọn hồ sơ khác vẫn phải bấm Dự đoán.
+    for idx in ((i + 1) % len(test), i):
+        at.selectbox[0].select_index(idx).run()
+        assert not at.exception and len(at.metric) == 4
+        assert not at.success and not at.warning and not at.info
     at.radio(key="source").set_value("Hồ sơ mẫu / Nhập tay").run()
     assert not at.exception and not at.error
+
+
+def test_manual_inputs_survive_source_change():
+    at = run_app()
+    at.number_input(key="active_days").set_value(27)
+    at.selectbox(key="code_module").set_value("FFF")
+    at.checkbox(key="disability").check()
+    at.select_slider(key="watch").set_value(30).run()
+    expected = form(at)
+    at.radio(key="source").set_value("Sinh viên tập Test").run()
+    at.radio(key="source").set_value("Hồ sơ mẫu / Nhập tay").run()
+    assert not at.exception and not at.error and form(at) == expected
+    # Trình duyệt dùng các giá trị mặc định này khi tạo lại ô ở tab đang ẩn.
+    assert at.number_input(key="active_days").proto.default == 27
+    course = at.selectbox(key="code_module").proto
+    assert course.options[course.default] == "FFF"
+    assert at.checkbox(key="disability").proto.default
+    slider = at.select_slider(key="watch").proto
+    assert slider.options[int(slider.default[0])] == "30%" and "Theo dõi từ 30%" in html(at)
+
+
+def test_missing_or_empty_test_set(monkeypatch, tmp_path):
+    import pandas as pd
+    from app import student_view
+
+    monkeypatch.setattr(student_view, "PROCESSED", tmp_path)
+    at = run_app()
+    at.radio(key="source").set_value("Sinh viên tập Test").run()
+    assert not at.exception and at.warning and not at.selectbox
+    pd.DataFrame({"split": ["train"]}).to_pickle(tmp_path / "features.pkl")
+    at.run()
+    assert not at.exception and "Chưa có lượt học" in at.warning[0].value
+    assert not at.selectbox and not at.button

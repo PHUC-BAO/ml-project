@@ -74,6 +74,9 @@ CSS = """<style>
 [class*="st-key-tile_"] :is([data-testid="stNumberInputContainer"], [data-testid="stNumberInputContainer"] input, [data-testid="stSelectbox"] [role="group"]) { background: #FFFFFF; }
 [class*="st-key-tile_todo"] [data-testid="stCheckbox"] p { font-size: 15px; font-weight: 700; color: #0C2D48; }
 .st-key-tile_slider [data-testid="stSliderTickBar"], .st-key-tile_slider [data-testid="stSliderThumbValue"] { display: none; }
+/* Cho phép tên nhóm tương tác xuống dòng ở các cột hẹp. */
+[data-testid="stMetric"] [data-testid="stMetricValue"] { font-size: clamp(24px, 2.5vw, 32px); }
+[data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] { white-space: normal; overflow-wrap: anywhere; }
 /* khối HTML */
 .eo { color: #0C2D48; font-size: 14px; line-height: 1.5; }
 .eo * { box-sizing: border-box; min-width: 0; }
